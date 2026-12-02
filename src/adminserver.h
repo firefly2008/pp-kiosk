@@ -96,6 +96,8 @@ private:
     void unsplashUse(QTcpSocket *socket, const QString &idOrLink);
     // Foto van de dag (achtergrond "daily"): eens per dag een nieuwe foto van Unsplash
     void dailyPhoto();
+    // Foto's op de tegels van het startscherm (schakelaar tilePhotos): eens per week nieuwe foto's van Unsplash
+    void tilePhotos();
     // Albumhoes zoeken (iTunes) en bewaren in de picto-map
     void findCover(QTcpSocket *socket, const QString &query);
     QTimer m_dailyTimer;

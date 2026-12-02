@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.12.0",
+    "date": "2026-12-02",
+    "notes": [
+      "Startscherm: nieuwe schakelaar \"Foto in plaats van icoon\" (Scherm & thema › Startscherm). De kiosk zoekt zelf bij elke tegel een passende foto van Unsplash en ververst die elke week. Knop \"Nu nieuwe foto's\" haalt meteen nieuwe op."
+    ]
+  },
+  {
     "version": "0.11.0",
     "date": "2026-11-27",
     "notes": [

@@ -99,8 +99,10 @@ AdminServer::AdminServer(const QString &dataDir, Agenda *agenda, Presentations *
     // Foto van de dag: kort na de start en daarna elk half uur kijken of er een nieuwe nodig is
     m_dailyTimer.setInterval(30 * 60 * 1000);
     connect(&m_dailyTimer, &QTimer::timeout, this, &AdminServer::dailyPhoto);
+    connect(&m_dailyTimer, &QTimer::timeout, this, &AdminServer::tilePhotos);
     m_dailyTimer.start();
     QTimer::singleShot(20000, this, &AdminServer::dailyPhoto);
+    QTimer::singleShot(25000, this, &AdminServer::tilePhotos);
     connect(&m_server, &QTcpServer::newConnection, this, [this] {
         while (QTcpSocket *socket = m_server.nextPendingConnection()) {
             if (m_open >= 32) {
@@ -593,6 +595,90 @@ void AdminServer::dailyPhoto()
     });
 }
 
+void AdminServer::tilePhotos()
+{
+    const QVariantMap cfg = m_agenda->settings();
+    if (!cfg.value(QStringLiteral("tilePhotos")).toBool() || cfg.value(QStringLiteral("offline")).toBool()) {
+        return;
+    }
+    const QString key = unsplashKey();
+    if (key.isEmpty()) {
+        qInfo() << "Unsplash: tile photos need a key";
+        return;
+    }
+    // Per tegel een zoekwoord. Eens per week nieuwe foto's: zo blijven de tegels herkenbaar.
+    static const QList<QPair<QString, QString>> topics{
+        {QStringLiteral("presentations"), QStringLiteral("photo album memories")},
+        {QStringLiteral("stream"), QStringLiteral("headphones music")},
+        {QStringLiteral("shortcuts"), QStringLiteral("laptop computer desk")},
+        {QStringLiteral("games"), QStringLiteral("board game puzzle")},
+        {QStringLiteral("relax"), QStringLiteral("calm forest nature")},
+        {QStringLiteral("talk"), QStringLiteral("friends talking coffee")},
+        {QStringLiteral("travel"), QStringLiteral("city bus")},
+        {QStringLiteral("weather"), QStringLiteral("blue sky clouds")}};
+    const QDate today = QDate::currentDate();
+    const QString stamp = QStringLiteral("%1-%2").arg(today.year()).arg(today.weekNumber());
+    QSettings st(appSettingsFile(), QSettings::IniFormat);
+    const bool newWeek = st.value(QStringLiteral("unsplash/tileStamp")).toString() != stamp;
+    const QVariantMap have = cfg.value(QStringLiteral("tilePhotoUrls")).toMap();
+    const QVariantMap files = cfg.value(QStringLiteral("tilePhotoFiles")).toMap();
+    const QString pictoDir = m_agenda->pictoDir();
+    int asked = 0;
+    for (const auto &tp : topics) {
+        if (!newWeek && have.contains(tp.first)) {
+            continue;
+        }
+        ++asked;
+        const QString tile = tp.first;
+        const QString old = files.value(tile).toMap().value(QStringLiteral("file")).toString();
+        QUrl url(QStringLiteral("https://api.unsplash.com/photos/random"));
+        QUrlQuery uq;
+        uq.addQueryItem(QStringLiteral("orientation"), QStringLiteral("landscape"));
+        uq.addQueryItem(QStringLiteral("content_filter"), QStringLiteral("high"));
+        uq.addQueryItem(QStringLiteral("query"), tp.second);
+        url.setQuery(uq);
+        QNetworkReply *reply = m_network.get(unsplashRequest(url, key));
+        connect(reply, &QNetworkReply::finished, this, [this, reply, key, pictoDir, tile, old] {
+            reply->deleteLater();
+            const QJsonObject o = QJsonDocument::fromJson(reply->readAll()).object();
+            const QString raw = o.value(QStringLiteral("urls")).toObject().value(QStringLiteral("raw")).toString();
+            const QString id = o.value(QStringLiteral("id")).toString();
+            if (reply->error() != QNetworkReply::NoError || raw.isEmpty() || id.isEmpty()) {
+                qInfo() << "Unsplash: tile photo failed" << tile << reply->errorString();
+                QSettings(appSettingsFile(), QSettings::IniFormat).remove(QStringLiteral("unsplash/tileStamp"));   // straks opnieuw proberen
+                return;
+            }
+            const QString ping = o.value(QStringLiteral("links")).toObject().value(QStringLiteral("download_location")).toString();
+            if (!ping.isEmpty()) {
+                QNetworkReply *p = m_network.get(unsplashRequest(QUrl(ping), key));
+                connect(p, &QNetworkReply::finished, p, &QObject::deleteLater);
+            }
+            const QString credit = o.value(QStringLiteral("user")).toObject().value(QStringLiteral("name")).toString();
+            QNetworkReply *img = m_network.get(unsplashRequest(QUrl(raw + QStringLiteral("&w=640&h=400&fit=crop&q=80&fm=jpg")), QString()));
+            connect(img, &QNetworkReply::finished, this, [this, img, id, pictoDir, credit, tile, old] {
+                img->deleteLater();
+                QImage image;
+                if (img->error() != QNetworkReply::NoError || !image.loadFromData(img->readAll())) {
+                    qInfo() << "Unsplash: tile photo download failed" << tile << img->errorString();
+                    return;
+                }
+                QDir().mkpath(pictoDir);
+                const QString name = QStringLiteral("tegel-%1-%2.jpg").arg(tile, id);
+                image.save(pictoDir + QLatin1Char('/') + name, "JPG", 85);
+                if (!old.isEmpty() && old != name && old.startsWith(QLatin1String("tegel-"))) {
+                    QFile::remove(pictoDir + QLatin1Char('/') + QFileInfo(old).fileName());   // vorige week: weg
+                }
+                m_agenda->setTilePhoto(tile, name, credit);
+                qInfo() << "Unsplash: tile photo" << tile << name << credit;
+            });
+        });
+    }
+    st.setValue(QStringLiteral("unsplash/tileStamp"), stamp);
+    if (asked > 0) {
+        qInfo() << "Unsplash: fetching tile photos" << asked;
+    }
+}
+
 void AdminServer::findCover(QTcpSocket *socket, const QString &query)
 {
     if (query.trimmed().isEmpty()) {
@@ -759,6 +845,7 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
             if (m_agenda->setJson(body, &message)) {
                 respond(socket, 200, "application/json", okJson.toByteArray());
                 QTimer::singleShot(500, this, &AdminServer::dailyPhoto);   // net gekozen: foto van de dag ophalen
+                QTimer::singleShot(800, this, &AdminServer::tilePhotos);   // net aangezet: foto's op de tegels ophalen
             } else {
                 error(message);
             }
@@ -1179,6 +1266,16 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
     if (path == QLatin1String("/api/daily") && method == "POST") {
         QSettings(appSettingsFile(), QSettings::IniFormat).remove(QStringLiteral("unsplash/dailyStamp"));
         dailyPhoto();
+        respond(socket, 200, "application/json", okJson.toByteArray());
+        return;
+    }
+    if (path == QLatin1String("/api/tilephotos") && method == "POST") {
+        QSettings(appSettingsFile(), QSettings::IniFormat).remove(QStringLiteral("unsplash/tileStamp"));
+        if (unsplashKey().isEmpty()) {
+            respond(socket, 400, "application/json", R"({"error":"Nog geen Unsplash-sleutel ingesteld.","nokey":true})");
+            return;
+        }
+        tilePhotos();
         respond(socket, 200, "application/json", okJson.toByteArray());
         return;
     }

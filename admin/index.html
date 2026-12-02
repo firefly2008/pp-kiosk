@@ -480,6 +480,14 @@ progress{width:100%;height:16px}
       <label class="toggle"><input type="checkbox" id="sTileLinks"> Snelkoppelingen</label>
     </div>
 
+    <span>Foto's op de tegels</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sTilePhotos"> Foto in plaats van icoon (Unsplash)</label>
+      <p class="hint">De kiosk zoekt zelf bij elke tegel een passende foto (muziek, spelletjes, natuur, bus...). Elke week komen er nieuwe foto's. Hiervoor is een gratis Unsplash-sleutel nodig: vul die in bij Uiterlijk › Achtergrond › Eigen foto. Bij hoog contrast blijven de iconen staan. <span id="tilePhotoInfo"></span></p>
+      <button id="tilePhotoNow">Nu nieuwe foto's</button>
+      <p id="tilePhotoCredits" class="hint"></p>
+    </div>
+
     <label for="sClock">Klok</label>
     <select id="sClock"><option value="digitaal">Cijfers (09:30)</option><option value="analoog">Wijzerklok (groot, met wijzers)</option></select>
 
@@ -902,9 +910,9 @@ $('addSpecial').onclick = () => { data.special.push({title: '', date: '', icon: 
 
 // ---------- Scherm ----------
 const S = {sName: 'name', sSpeak: 'speak', sChime: 'chime', sScale: 'textScale', sContrast: 'contrast', sSaver: 'screensaverMinutes', sRadioSaver: 'radioSaverMinutes',
-           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
+           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
 async function renderScreen(){
-  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
   try {
     const p = await api('GET', null, '/api/presentations');
     $('sSaverPres').innerHTML = '<option value="">De eerste presentatie</option>' + p.items.map(x => `<option value="${esc(x.name)}">${esc(x.title)}</option>`).join('');
@@ -914,7 +922,7 @@ async function renderScreen(){
     if (el.type === 'checkbox') el.checked = !!s[k];
     else el.value = String(s[k] ?? '');
   }
-  renderLook(); showGlass(); $('nightDimVal').textContent = $('sNightDim').value + '%';
+  renderLook(); showGlass(); showTileCredits(); $('nightDimVal').textContent = $('sNightDim').value + '%';
   $('sScale').value = [1, 1.2, 1.4].reduce((a, b) => Math.abs(b - s.textScale) < Math.abs(a - s.textScale) ? b : a, 1);
   showName();
 }
@@ -1050,6 +1058,16 @@ function showBg(){
 }
 $('sBgType').addEventListener('input', () => { data.settings.background.type = $('sBgType').value; showBg(); changed(); });
 $('sBgTopic').addEventListener('input', () => { data.settings.background.topic = $('sBgTopic').value; changed(); });
+$('tilePhotoNow').onclick = async () => {
+  if (dirty) { alert('Druk eerst op Opslaan.'); return; }
+  if (!$('sTilePhotos').checked) { alert('Zet eerst "Foto in plaats van icoon" aan en druk op Opslaan.'); return; }
+  try { await api('POST', {}, '/api/tilephotos'); $('tilePhotoInfo').textContent = 'Nieuwe foto\'s worden opgehaald; over een paar tellen staan ze op het scherm.'; } catch (e) { alert(e.message); }
+};
+function showTileCredits(){
+  const f = (data.settings && data.settings.tilePhotoFiles) || {};
+  const names = [...new Set(Object.values(f).map(x => x && x.credit).filter(Boolean))];
+  $('tilePhotoCredits').textContent = names.length ? 'Foto\'s van ' + names.join(', ') + ' op Unsplash.' : '';
+}
 $('dailyNow').onclick = async () => {
   if (dirty) { alert('Druk eerst op Opslaan.'); return; }
   try { await api('POST', {}, '/api/daily'); $('dailyInfo').textContent = 'Nieuwe foto wordt opgehaald; over een paar tellen staat hij op het scherm.'; } catch (e) { alert(e.message); }
