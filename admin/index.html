@@ -437,6 +437,7 @@ progress{width:100%;height:16px}
       <div id="bgColorRow" class="when" style="margin-top:8px"><label>Kleur <input type="color" id="sBgColor" style="width:64px;height:40px;padding:2px"></label></div>
       <div id="bgPhotoRow" style="margin-top:8px">
         <img id="bgPreview" alt="" style="max-width:240px;max-height:135px;border-radius:8px;display:none">
+        <p id="bgCredit" class="hint"></p>
         <div><input type="file" id="bgFile" accept="image/png,image/jpeg"></div>
         <p class="hint">Er komt een lichte laag over de foto, zodat de tekst goed leesbaar blijft.</p>
         <div class="card unsplash">
@@ -1026,7 +1027,7 @@ async function uUse(id){
   $('uInfo').textContent = 'Foto ophalen…';
   try {
     const j = await api('POST', {id}, '/api/unsplash');
-    Object.assign(data.settings.background, {type: 'photo', photo: j.name, credit: j.credit || 'Unsplash'});
+    Object.assign(data.settings.background, {type: 'photo', photo: j.name, credit: j.credit || 'Unsplash', creditUrl: j.creditUrl || '', photoUrl: j.photoUrl || ''});
     $('sBgType').value = 'photo'; showBg(); changed();
     $('uInfo').textContent = 'Gekozen. Druk op Opslaan om hem op het scherm te zetten.';
   } catch (e) { $('uInfo').textContent = e.message; }
@@ -1055,6 +1056,10 @@ function showBg(){
   if (b.type === 'daily') api('GET', null, '/api/unsplash/key').then(j => { $('dailyInfo').textContent = j.set ? 'Er is een sleutel ingesteld.' : 'Let op: nog geen sleutel ingesteld.'; }).catch(() => {});
   $('bgPreview').style.display = b.photo ? 'block' : 'none';
   if (b.photo) $('bgPreview').src = pictoUrl(b.photo);
+  const ok = u => /^https:\/\/unsplash\.com\//.test(u || '');
+  $('bgCredit').innerHTML = b.photo && b.credit && b.type !== 'color' && b.type !== 'daypart'
+    ? 'Foto: ' + (ok(b.creditUrl) ? `<a href="${esc(b.creditUrl)}" target="_blank" rel="noopener">${esc(b.credit)}</a>` : esc(b.credit))
+      + ' op <a href="' + esc(ok(b.photoUrl) ? b.photoUrl : 'https://unsplash.com/?utm_source=pp_kiosk&utm_medium=referral') + '" target="_blank" rel="noopener">Unsplash</a>' : '';
 }
 $('sBgType').addEventListener('input', () => { data.settings.background.type = $('sBgType').value; showBg(); changed(); });
 $('sBgTopic').addEventListener('input', () => { data.settings.background.topic = $('sBgTopic').value; changed(); });
@@ -1065,8 +1070,10 @@ $('tilePhotoNow').onclick = async () => {
 };
 function showTileCredits(){
   const f = (data.settings && data.settings.tilePhotoFiles) || {};
-  const names = [...new Set(Object.values(f).map(x => x && x.credit).filter(Boolean))];
-  $('tilePhotoCredits').textContent = names.length ? 'Foto\'s van ' + names.join(', ') + ' op Unsplash.' : '';
+  const TN = {presentations: 'Presentaties', stream: 'Kijk & luister', shortcuts: 'Snelkoppelingen', games: 'Spelletjes', relax: 'Ontspanning', talk: 'Praatkaart', travel: 'Onderweg', weather: 'Weer'};
+  const link = (u, txt) => /^https:\/\/unsplash\.com\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)}</a>` : esc(txt);
+  const rows = Object.entries(f).filter(([k, x]) => x && x.credit).map(([k, x]) => `${esc(TN[k] || k)}: ${link(x.creditUrl, x.credit)} (${link(x.photoUrl, 'foto')})`);
+  $('tilePhotoCredits').innerHTML = rows.length ? 'Foto\'s van <a href="https://unsplash.com/?utm_source=pp_kiosk&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>:<br>' + rows.join('<br>') : '';
 }
 $('dailyNow').onclick = async () => {
   if (dirty) { alert('Druk eerst op Opslaan.'); return; }
@@ -1079,7 +1086,7 @@ $('bgFile').addEventListener('change', async () => {
     const r = await fetch(base + '/api/picto?file=' + encodeURIComponent(f.name), {method: 'POST', headers: {'X-Code': code}, body: f});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Uploaden mislukt');
-    data.settings.background.photo = j.name; data.settings.background.type = 'photo'; data.settings.background.credit = '';
+    data.settings.background.photo = j.name; data.settings.background.type = 'photo'; data.settings.background.credit = ''; data.settings.background.creditUrl = ''; data.settings.background.photoUrl = '';
     showBg(); changed();
   } catch (err) { alert(f.name + ': ' + err.message); }
   $('bgFile').value = '';

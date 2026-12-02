@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.13.0",
+    "date": "2026-12-02",
+    "notes": [
+      "Unsplash-foto's: rechtsonder op het startscherm staat duidelijk dat de foto's van Unsplash komen, met de naam van de fotograaf. Tik erop: je ziet per foto (achtergrond en tegels) wie hem maakte, met knoppen naar de fotograaf, de foto en unsplash.com.",
+      "Beheer: bij de achtergrond en bij de foto's op de tegels staan de fotografen nu als aanklikbare link naar Unsplash."
+    ]
+  },
+  {
     "version": "0.12.0",
     "date": "2026-12-02",
     "notes": [
