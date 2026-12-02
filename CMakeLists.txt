@@ -101,6 +101,7 @@ set(PPKIOSK_QML_FILES qml/Main.qml qml/StreamScreen.qml qml/PresentationScreen.q
         qml/TravelScreen.qml
         qml/QuizGame.qml
         qml/WordSearch.qml
+        qml/TilePhoto.qml
         qml/SudokuGame.qml
         qml/ColorGame.qml)
 foreach(qml_file IN LISTS PPKIOSK_QML_FILES)

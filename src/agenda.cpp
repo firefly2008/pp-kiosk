@@ -317,7 +317,8 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
     }
     const QString bgColor = bgIn.value(QStringLiteral("color")).toString();
     static const QRegularExpression colorRe(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
-    const QJsonObject settings{
+    QJsonObject settings{
+        {QStringLiteral("tilePhotos"), si.value(QStringLiteral("tilePhotos")).toBool(false)},
         {QStringLiteral("name"), si.value(QStringLiteral("name")).toString().trimmed().left(40)},
         {QStringLiteral("speak"), si.value(QStringLiteral("speak")).toBool(false)},
         {QStringLiteral("chime"), si.value(QStringLiteral("chime")).toBool(true)},
@@ -379,6 +380,8 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
              {QStringLiteral("auto"), music.value(QStringLiteral("auto")).toBool(false)},
          }},
     };
+    // Foto's op de tegels kiest de kiosk zelf (Unsplash): de huidige foto's houden
+    settings.insert(QStringLiteral("tilePhotoFiles"), m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("tilePhotoFiles")).toObject());
     m_data = QJsonObject{{QStringLiteral("version"), 3}, {QStringLiteral("items"), items}, {QStringLiteral("messages"), messages},
                          {QStringLiteral("menu"), menu}, {QStringLiteral("birthdays"), birthdays}, {QStringLiteral("special"), special},
                          {QStringLiteral("relax"), relax}, {QStringLiteral("favorites"), favorites},
@@ -494,10 +497,23 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("nightDim"), 88}, {QStringLiteral("watchdog"), true}, {QStringLiteral("offline"), false},
         {QStringLiteral("relax"), true}, {QStringLiteral("saverFade"), true}, {QStringLiteral("radioRegion"), QString()},
         {QStringLiteral("readAloud"), true}, {QStringLiteral("talkTile"), false}, {QStringLiteral("talkAlert"), true}, {QStringLiteral("travelTile"), false},
-        {QStringLiteral("tilePres"), true}, {QStringLiteral("tileStream"), true}, {QStringLiteral("tileLinks"), true}};
+        {QStringLiteral("tilePres"), true}, {QStringLiteral("tileStream"), true}, {QStringLiteral("tileLinks"), true},
+        {QStringLiteral("tilePhotos"), false}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }
+    // Foto's op de tegels: per tegel het volledige adres van de foto (alleen als de schakelaar aan staat)
+    QVariantMap tileUrls;
+    if (m.value(QStringLiteral("tilePhotos")).toBool()) {
+        const QVariantMap files = m.value(QStringLiteral("tilePhotoFiles")).toMap();
+        for (auto it = files.cbegin(); it != files.cend(); ++it) {
+            const QString path = m_pictoDir + QLatin1Char('/') + QFileInfo(it.value().toMap().value(QStringLiteral("file")).toString()).fileName();
+            if (QFileInfo(path).isFile()) {
+                tileUrls.insert(it.key(), QUrl::fromLocalFile(path).toString());
+            }
+        }
+    }
+    m.insert(QStringLiteral("tilePhotoUrls"), tileUrls);
     if (!m.contains(QStringLiteral("radioSaverMinutes"))) {
         m.insert(QStringLiteral("radioSaverMinutes"), 1);
     }
@@ -603,6 +619,17 @@ void Agenda::setBackgroundPhoto(const QString &name, const QString &credit)
     bg.insert(QStringLiteral("photo"), QFileInfo(name).fileName());
     bg.insert(QStringLiteral("credit"), credit.left(80));
     settings.insert(QStringLiteral("background"), bg);
+    m_data.insert(QStringLiteral("settings"), settings);
+    save();
+    Q_EMIT changed();
+}
+
+void Agenda::setTilePhoto(const QString &tile, const QString &name, const QString &credit)
+{
+    QJsonObject settings = m_data.value(QStringLiteral("settings")).toObject();
+    QJsonObject files = settings.value(QStringLiteral("tilePhotoFiles")).toObject();
+    files.insert(tile, QJsonObject{{QStringLiteral("file"), QFileInfo(name).fileName()}, {QStringLiteral("credit"), credit.left(80)}});
+    settings.insert(QStringLiteral("tilePhotoFiles"), files);
     m_data.insert(QStringLiteral("settings"), settings);
     save();
     Q_EMIT changed();

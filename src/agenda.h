@@ -61,6 +61,8 @@ public:
     // Alleen voor de rooktest: instelling tijdelijk veranderen (wordt niet opgeslagen)
     // Foto van de dag: nieuwe achtergrondfoto (bestand in de picto-map) met de naam van de fotograaf
     void setBackgroundPhoto(const QString &name, const QString &credit);
+    // Foto op een tegel van het startscherm (tile = pagina, zoals "games")
+    void setTilePhoto(const QString &tile, const QString &name, const QString &credit);
     // Afspraken uit een gekoppelde agenda (Google Agenda): alleen-lezen, per datum
     void setExternal(const QList<QJsonObject> &items);
     Q_INVOKABLE void setTestSetting(const QString &key, const QVariant &value);

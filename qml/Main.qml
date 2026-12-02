@@ -753,6 +753,9 @@ Rectangle {
                         Layout.fillHeight: true
                         radius: root.r(28)
                         readonly property color tint: root.adult ? modelData.calm : root.glass ? root.tone(modelData.tint) : modelData.tint
+                        // Foto in plaats van icoon (schakelaar "Foto's op de tegels", foto's van Unsplash)
+                        readonly property string photoUrl: root.cfg.tilePhotos === true && !root.contrast && root.cfg.tilePhotoUrls ? (root.cfg.tilePhotoUrls[modelData.page] || "") : ""
+                        readonly property bool hasPhoto: photoUrl !== "" && tilePhoto.ready
                         color: tap.pressed ? (root.glass ? Qt.rgba(1, 1, 1, 0.3) : Qt.darker(tint, 1.15)) : tint
                         border.color: root.glass ? "#55FFFFFF" : "transparent"
                         border.width: root.glass ? 2 : 0
@@ -764,19 +767,28 @@ Rectangle {
                             height: 2 * root.s
                             color: "#80FFFFFF"
                         }
+                        TilePhoto {
+                            id: tilePhoto
+                            anchors.fill: parent
+                            radius: parent.radius
+                            source: tileBox.photoUrl
+                            visible: tileBox.photoUrl !== ""
+                            opacity: tap.pressed ? 0.75 : 1
+                        }
                         Column {
-                            anchors.centerIn: parent
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: tileBox.hasPhoto ? parent.height - height - 12 * root.s : (parent.height - height) / 2
                             spacing: 4 * root.s
                             Image {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                visible: (root.adult || root.glass) && modelData.line !== ""
+                                visible: (root.adult || root.glass) && modelData.line !== "" && !tileBox.hasPhoto
                                 width: (root.f > root.s ? 48 : 60) * root.s * root.big; height: width
                                 source: (root.adult || root.glass) && modelData.line !== "" ? "qrc:/icons/" + modelData.line + ".png" : ""
                                 smooth: true; mipmap: true
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                visible: (!root.adult && !root.glass) || modelData.line === ""
+                                visible: ((!root.adult && !root.glass) || modelData.line === "") && !tileBox.hasPhoto
                                 text: modelData.icon
                                 font.family: root.emojiFont
                                 font.pixelSize: (root.f > root.s ? 44 : 56) * root.s
@@ -1179,6 +1191,10 @@ Rectangle {
             } else if (selfTest === "background") {
                 agenda.setTestSetting("background", { type: "photo", photo: agenda.testPhoto() })
                 console.info("Background url set: " + (root.bgPhoto !== "" ? "yes" : "no"))
+            } else if (selfTest === "tilephotos") {
+                agenda.setTestSetting("tilePhotoFiles", { games: { file: agenda.testPhoto(), credit: "Test" } })
+                agenda.setTestSetting("tilePhotos", true)
+                console.info("Tile photo url set: " + (root.cfg.tilePhotoUrls && root.cfg.tilePhotoUrls.games ? "yes" : "no"))
             } else if (selfTest === "admin") {
                 adminPanel.visible = true
                 admin.selfTest()
