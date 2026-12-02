@@ -22,6 +22,14 @@ static QJsonArray defaultRelax();
 #include <QUuid>
 
 namespace {
+// Alleen links naar unsplash.com bewaren (naam fotograaf en de foto op Unsplash)
+QString unsplashLink(const QString &url)
+{
+    return url.startsWith(QLatin1String("https://unsplash.com/")) ? url.left(300) : QString();
+}
+}
+
+namespace {
 
 bool validDate(const QString &t)
 {
@@ -314,6 +322,8 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         const QJsonObject cur = m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("background")).toObject();
         bgIn.insert(QStringLiteral("photo"), cur.value(QStringLiteral("photo")));
         bgIn.insert(QStringLiteral("credit"), cur.value(QStringLiteral("credit")));
+        bgIn.insert(QStringLiteral("creditUrl"), cur.value(QStringLiteral("creditUrl")));
+        bgIn.insert(QStringLiteral("photoUrl"), cur.value(QStringLiteral("photoUrl")));
     }
     const QString bgColor = bgIn.value(QStringLiteral("color")).toString();
     static const QRegularExpression colorRe(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
@@ -372,6 +382,9 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
              {QStringLiteral("photo"), QFileInfo(bgIn.value(QStringLiteral("photo")).toString()).fileName().left(120)},
              // Naam van de fotograaf (Unsplash), staat klein in de hoek van het scherm
              {QStringLiteral("credit"), bgIn.value(QStringLiteral("credit")).toString().trimmed().left(80)},
+             // Links naar de fotograaf en de foto op Unsplash (aantikbaar op het scherm)
+             {QStringLiteral("creditUrl"), unsplashLink(bgIn.value(QStringLiteral("creditUrl")).toString())},
+             {QStringLiteral("photoUrl"), unsplashLink(bgIn.value(QStringLiteral("photoUrl")).toString())},
          }},
         {QStringLiteral("music"), QJsonObject{
              {QStringLiteral("ochtend"), music.value(QStringLiteral("ochtend")).toString().trimmed().left(80)},
@@ -612,23 +625,26 @@ void Agenda::setExternal(const QList<QJsonObject> &items)
     Q_EMIT changed();
 }
 
-void Agenda::setBackgroundPhoto(const QString &name, const QString &credit)
+void Agenda::setBackgroundPhoto(const QString &name, const QString &credit, const QString &creditUrl, const QString &photoUrl)
 {
     QJsonObject settings = m_data.value(QStringLiteral("settings")).toObject();
     QJsonObject bg = settings.value(QStringLiteral("background")).toObject();
     bg.insert(QStringLiteral("photo"), QFileInfo(name).fileName());
     bg.insert(QStringLiteral("credit"), credit.left(80));
+    bg.insert(QStringLiteral("creditUrl"), unsplashLink(creditUrl));
+    bg.insert(QStringLiteral("photoUrl"), unsplashLink(photoUrl));
     settings.insert(QStringLiteral("background"), bg);
     m_data.insert(QStringLiteral("settings"), settings);
     save();
     Q_EMIT changed();
 }
 
-void Agenda::setTilePhoto(const QString &tile, const QString &name, const QString &credit)
+void Agenda::setTilePhoto(const QString &tile, const QString &name, const QString &credit, const QString &creditUrl, const QString &photoUrl)
 {
     QJsonObject settings = m_data.value(QStringLiteral("settings")).toObject();
     QJsonObject files = settings.value(QStringLiteral("tilePhotoFiles")).toObject();
-    files.insert(tile, QJsonObject{{QStringLiteral("file"), QFileInfo(name).fileName()}, {QStringLiteral("credit"), credit.left(80)}});
+    files.insert(tile, QJsonObject{{QStringLiteral("file"), QFileInfo(name).fileName()}, {QStringLiteral("credit"), credit.left(80)},
+                                   {QStringLiteral("creditUrl"), unsplashLink(creditUrl)}, {QStringLiteral("photoUrl"), unsplashLink(photoUrl)}});
     settings.insert(QStringLiteral("tilePhotoFiles"), files);
     m_data.insert(QStringLiteral("settings"), settings);
     save();

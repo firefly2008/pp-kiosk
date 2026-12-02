@@ -155,13 +155,6 @@ Rectangle {
         color: root.glass ? "#0A0F1E" : root.part.bg
         opacity: root.glass ? 0.62 : 0.72
     }
-    // Naam van de fotograaf bij een Unsplash-foto (zo vraagt Unsplash het)
-    Text {
-        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 16 * root.s; bottomMargin: 4 * root.s }
-        visible: bgImage.visible && !!root.bg.credit
-        text: "Foto: " + (root.bg.credit || "") + (root.bg.credit === "Unsplash" ? "" : " / Unsplash")
-        font.pixelSize: 18 * root.s; color: root.glass ? "#B0FFFFFF" : "#99000000"
-    }
     // Glas-thema: zachte, lichtgevende kleurvlekken die heel langzaam bewegen
     GlassBackground {
         id: glow
@@ -742,10 +735,7 @@ Rectangle {
                         { title: "Praatkaart", icon: "🗨️", line: "", tint: "#D6457A", calm: "#8A5A6E", page: "talk" },
                         { title: "Onderweg", icon: "🚌", line: "", tint: "#3F7FC0", calm: "#4D6A86", page: "travel" },
                         { title: weather.available ? "Weer " + weather.temperature + "°" : "Weer", icon: weather.available ? weather.icon : "⛅", line: "", tint: "#4FB3C9", calm: "#4F7A86", page: "weather" }
-                    ].filter(t => (t.page !== "games" || root.cfg.games !== false) && (t.page !== "weather" || root.cfg.weatherTile === true) && (t.page !== "relax" || root.cfg.relax !== false)
-                              && (t.page !== "talk" || root.cfg.talkTile === true) && (t.page !== "travel" || root.cfg.travelTile === true)
-                              && (t.page !== "presentations" || root.cfg.tilePres !== false) && (t.page !== "stream" || root.cfg.tileStream !== false)
-                              && (t.page !== "shortcuts" || root.cfg.tileLinks !== false))
+                    ].filter(t => root.tileOn(t.page))
                     delegate: Rectangle {
                         id: tileBox
                         required property var modelData
@@ -1191,10 +1181,12 @@ Rectangle {
             } else if (selfTest === "background") {
                 agenda.setTestSetting("background", { type: "photo", photo: agenda.testPhoto() })
                 console.info("Background url set: " + (root.bgPhoto !== "" ? "yes" : "no"))
-            } else if (selfTest === "tilephotos") {
-                agenda.setTestSetting("tilePhotoFiles", { games: { file: agenda.testPhoto(), credit: "Test" } })
+            } else if (selfTest === "tilephotos" || selfTest === "credits") {
+                agenda.setTestSetting("tilePhotoFiles", { games: { file: agenda.testPhoto(), credit: "Anna Test", creditUrl: "https://unsplash.com/@test", photoUrl: "https://unsplash.com/photos/test" } })
                 agenda.setTestSetting("tilePhotos", true)
                 console.info("Tile photo url set: " + (root.cfg.tilePhotoUrls && root.cfg.tilePhotoUrls.games ? "yes" : "no"))
+                console.info("Photo credits: " + root.photoCredits.length + " " + (root.photoCredits.length ? root.photoCredits[0].credit + " " + root.photoCredits[0].creditUrl : "") + " pill " + creditPill.visible)
+                creditsPopup.visible = true
             } else if (selfTest === "admin") {
                 adminPanel.visible = true
                 admin.selfTest()
@@ -1311,6 +1303,99 @@ Rectangle {
             console.info("Board message shown")
         }
     }
+    // Vermelding Unsplash: aantikbaar, toont fotografen met links
+    Rectangle {
+        id: creditPill
+        z: 80
+        visible: root.page === "home" && root.photoCredits.length > 0
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 24 * root.s; bottomMargin: 6 * root.s }
+        width: creditRow.implicitWidth + 32 * root.s; height: 40 * root.s
+        radius: height / 2
+        color: creditTap.pressed ? "#CC000000" : "#8C000000"
+        border.color: "#55FFFFFF"; border.width: 1
+        Row {
+            id: creditRow
+            anchors.centerIn: parent
+            spacing: 8 * root.s
+            Text { text: "📷"; font.family: root.emojiFont; font.pixelSize: 22 * root.s; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.photoCredits.length === 1
+                      ? "Foto: " + root.photoCredits[0].credit + " · Unsplash"
+                      : "Foto's van Unsplash · tik voor de fotografen"
+                font.pixelSize: 22 * root.s; color: "#FFFFFF"; font.underline: true
+            }
+        }
+        TapHandler { id: creditTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { console.info("Photo credits opened: " + root.photoCredits.length); creditsPopup.visible = true } }
+    }
+    Rectangle {
+        id: creditsPopup
+        anchors.fill: parent
+        z: 94
+        visible: false
+        color: "#99000000"
+        MouseArea { anchors.fill: parent; onClicked: creditsPopup.visible = false }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 1300 * root.s; height: Math.min(parent.height - 120 * root.s, creditCol.implicitHeight + 80 * root.s)
+            radius: 40 * root.s
+            color: root.glass ? "#F01A2036" : "#FFFFFF"
+            border.color: root.glass ? "#66FFFFFF" : "#5DA9E9"; border.width: 3 * root.s
+            MouseArea { anchors.fill: parent }   // tik op de kaart sluit niet
+            Column {
+                id: creditCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 40 * root.s }
+                spacing: 18 * root.s
+                Text { text: "Foto's van Unsplash"; font.pixelSize: 52 * root.s; font.bold: true; color: root.glass ? "#FFFFFF" : "#1F2A44" }
+                Text {
+                    width: parent.width; wrapMode: Text.WordWrap
+                    text: "Deze foto's zijn gemaakt door fotografen op Unsplash. Tik op een naam of foto om hem op Unsplash te bekijken."
+                    font.pixelSize: 28 * root.s; color: root.glass ? "#C3CAE0" : "#55607A"
+                }
+                Repeater {
+                    model: creditsPopup.visible ? root.photoCredits : []
+                    delegate: RowLayout {
+                        required property var modelData
+                        width: creditCol.width
+                        spacing: 16 * root.s
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.what + ": " + modelData.credit
+                            font.pixelSize: 34 * root.s; font.bold: true; color: root.glass ? "#FFFFFF" : "#1F2A44"
+                            elide: Text.ElideRight
+                        }
+                        Repeater {
+                            model: [{ label: "Fotograaf", url: modelData.creditUrl }, { label: "Bekijk foto", url: modelData.photoUrl }]
+                            delegate: Rectangle {
+                                required property var modelData
+                                visible: modelData.url !== ""
+                                Layout.preferredWidth: 230 * root.s; Layout.preferredHeight: 70 * root.s
+                                radius: height / 2
+                                color: linkTap.pressed ? "#3F7FC0" : "#5DA9E9"
+                                Text { anchors.centerIn: parent; text: modelData.label; font.pixelSize: 28 * root.s; font.bold: true; color: "#FFFFFF" }
+                                TapHandler { id: linkTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.openPhotoLink(modelData.url) }
+                            }
+                        }
+                    }
+                }
+                Row {
+                    spacing: 20 * root.s
+                    Rectangle {
+                        width: 360 * root.s; height: 80 * root.s; radius: height / 2
+                        color: unsplashTap.pressed ? "#2A2A2A" : "#111111"
+                        Text { anchors.centerIn: parent; text: "Naar unsplash.com"; font.pixelSize: 30 * root.s; font.bold: true; color: "#FFFFFF" }
+                        TapHandler { id: unsplashTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.openPhotoLink(root.unsplashHome) }
+                    }
+                    Rectangle {
+                        width: 260 * root.s; height: 80 * root.s; radius: height / 2
+                        color: creditCloseTap.pressed ? "#C8CDD8" : "#E4E7EE"
+                        Text { anchors.centerIn: parent; text: "Sluiten"; font.pixelSize: 30 * root.s; font.bold: true; color: "#1F2A44" }
+                        TapHandler { id: creditCloseTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: creditsPopup.visible = false }
+                    }
+                }
+            }
+        }
+    }
     Rectangle {
         id: boardPopup
         anchors.fill: parent
@@ -1422,6 +1507,40 @@ Rectangle {
         console.info("Radio playing: " + radio.nameAt(row))
         stats.count("radio", radio.nameAt(row))
         return true
+    }
+    // Welke tegels op het startscherm staan
+    function tileOn(page) {
+        return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || cfg.relax !== false)
+            && (page !== "talk" || cfg.talkTile === true) && (page !== "travel" || cfg.travelTile === true)
+            && (page !== "presentations" || cfg.tilePres !== false) && (page !== "stream" || cfg.tileStream !== false)
+            && (page !== "shortcuts" || cfg.tileLinks !== false)
+    }
+    // Unsplash-foto's die nu in beeld zijn, met fotograaf en links (zo vraagt Unsplash het)
+    readonly property var tileNames: ({ presentations: "Presentaties", stream: "Kijk & luister", shortcuts: "Snelkoppelingen", games: "Spelletjes",
+                                        relax: "Ontspanning", talk: "Praatkaart", travel: "Onderweg", weather: "Weer" })
+    readonly property var photoCredits: {
+        const out = []
+        if (bgImage.visible && !!bg.credit)
+            out.push({ what: "Achtergrond", credit: bg.credit, creditUrl: bg.creditUrl || "", photoUrl: bg.photoUrl || "" })
+        if (cfg.tilePhotos === true && !contrast) {
+            const urls = cfg.tilePhotoUrls || {}, files = cfg.tilePhotoFiles || {}
+            for (const page of Object.keys(tileNames)) {
+                const f = files[page]
+                if (urls[page] && f && f.credit && tileOn(page))
+                    out.push({ what: tileNames[page], credit: f.credit, creditUrl: f.creditUrl || "", photoUrl: f.photoUrl || "" })
+            }
+        }
+        return out
+    }
+    readonly property string unsplashHome: "https://unsplash.com/?utm_source=pp_kiosk&utm_medium=referral"
+    function openPhotoLink(url) {
+        if (!url) return
+        console.info("Unsplash link opened")
+        creditsPopup.visible = false
+        stopRadio()
+        appModel.launchWeb(url)
+        homeBridge.externalLaunched()
+        stats.count("tile", "Unsplash")
     }
     function stopRadio() { radioPlayer.stop(); radioRow = -1; radioSaver = false; volumePanel.visible = false }
     // Radiovolume (0 tot 1, in stappen van 10%), wordt onthouden

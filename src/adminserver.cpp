@@ -467,9 +467,10 @@ void AdminServer::unsplashUse(QTcpSocket *socket, const QString &idOrLink)
     const QString key = unsplashKey();
     QPointer<QTcpSocket> sock(socket);
     const QString pictoDir = m_agenda->pictoDir();
-    auto download = [this, sock, id, pictoDir](const QUrl &imageUrl, const QString &credit, const QString &creditUrl) {
+    const QString photoUrl = QStringLiteral("https://unsplash.com/photos/%1?").arg(id) + unsplashRef;
+    auto download = [this, sock, id, pictoDir, photoUrl](const QUrl &imageUrl, const QString &credit, const QString &creditUrl) {
         QNetworkReply *img = m_network.get(unsplashRequest(imageUrl, QString()));
-        connect(img, &QNetworkReply::finished, this, [this, img, sock, id, pictoDir, credit, creditUrl] {
+        connect(img, &QNetworkReply::finished, this, [this, img, sock, id, pictoDir, credit, creditUrl, photoUrl] {
             img->deleteLater();
             const QByteArray data = img->readAll();
             QImage image;
@@ -489,7 +490,7 @@ void AdminServer::unsplashUse(QTcpSocket *socket, const QString &idOrLink)
             qInfo() << "Unsplash: background saved" << name << image.size();
             if (sock) {
                 respond(sock, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("name"), name}, {QStringLiteral("credit"), credit},
-                                                                               {QStringLiteral("creditUrl"), creditUrl}}).toJson(QJsonDocument::Compact));
+                                                                               {QStringLiteral("creditUrl"), creditUrl}, {QStringLiteral("photoUrl"), photoUrl}}).toJson(QJsonDocument::Compact));
             }
         });
     };
@@ -571,8 +572,10 @@ void AdminServer::dailyPhoto()
             connect(p, &QNetworkReply::finished, p, &QObject::deleteLater);
         }
         const QString credit = o.value(QStringLiteral("user")).toObject().value(QStringLiteral("name")).toString();
+        const QString creditUrl = o.value(QStringLiteral("user")).toObject().value(QStringLiteral("links")).toObject().value(QStringLiteral("html")).toString() + QLatin1Char('?') + unsplashRef;
+        const QString photoUrl = o.value(QStringLiteral("links")).toObject().value(QStringLiteral("html")).toString() + QLatin1Char('?') + unsplashRef;
         QNetworkReply *img = m_network.get(unsplashRequest(QUrl(raw + QStringLiteral("&w=1920&h=1080&fit=crop&q=85&fm=jpg")), QString()));
-        connect(img, &QNetworkReply::finished, this, [this, img, id, pictoDir, credit, stamp] {
+        connect(img, &QNetworkReply::finished, this, [this, img, id, pictoDir, credit, creditUrl, photoUrl, stamp] {
             img->deleteLater();
             QImage image;
             if (img->error() != QNetworkReply::NoError || !image.loadFromData(img->readAll())) {
@@ -589,7 +592,7 @@ void AdminServer::dailyPhoto()
             }
             st.setValue(QStringLiteral("unsplash/dailyFile"), name);
             st.setValue(QStringLiteral("unsplash/dailyStamp"), stamp);
-            m_agenda->setBackgroundPhoto(name, credit);
+            m_agenda->setBackgroundPhoto(name, credit, creditUrl, photoUrl);
             qInfo() << "Unsplash: photo of the day" << name << credit;
         });
     });
@@ -654,8 +657,10 @@ void AdminServer::tilePhotos()
                 connect(p, &QNetworkReply::finished, p, &QObject::deleteLater);
             }
             const QString credit = o.value(QStringLiteral("user")).toObject().value(QStringLiteral("name")).toString();
+            const QString creditUrl = o.value(QStringLiteral("user")).toObject().value(QStringLiteral("links")).toObject().value(QStringLiteral("html")).toString() + QLatin1Char('?') + unsplashRef;
+            const QString photoUrl = o.value(QStringLiteral("links")).toObject().value(QStringLiteral("html")).toString() + QLatin1Char('?') + unsplashRef;
             QNetworkReply *img = m_network.get(unsplashRequest(QUrl(raw + QStringLiteral("&w=640&h=400&fit=crop&q=80&fm=jpg")), QString()));
-            connect(img, &QNetworkReply::finished, this, [this, img, id, pictoDir, credit, tile, old] {
+            connect(img, &QNetworkReply::finished, this, [this, img, id, pictoDir, credit, creditUrl, photoUrl, tile, old] {
                 img->deleteLater();
                 QImage image;
                 if (img->error() != QNetworkReply::NoError || !image.loadFromData(img->readAll())) {
@@ -668,7 +673,7 @@ void AdminServer::tilePhotos()
                 if (!old.isEmpty() && old != name && old.startsWith(QLatin1String("tegel-"))) {
                     QFile::remove(pictoDir + QLatin1Char('/') + QFileInfo(old).fileName());   // vorige week: weg
                 }
-                m_agenda->setTilePhoto(tile, name, credit);
+                m_agenda->setTilePhoto(tile, name, credit, creditUrl, photoUrl);
                 qInfo() << "Unsplash: tile photo" << tile << name << credit;
             });
         });
