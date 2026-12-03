@@ -319,7 +319,7 @@ Rectangle {
             Rectangle {
                 id: musicChip
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.radioRow >= 0 || (root.daypartStation !== "" && !root.calm)
+                visible: root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== "")
                 width: musicRow.implicitWidth + 48 * root.s
                 height: 88 * root.f * root.big
                 radius: height / 2
@@ -363,7 +363,7 @@ Rectangle {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
-                            text: root.radioRow >= 0 ? root.radioName : root.daypartStation
+                            text: root.radioRow >= 0 ? root.radioName : root.chipStation
                             font.pixelSize: 32 * root.f; font.bold: true
                             color: root.radioRow >= 0 || root.contrast ? "#FFFFFF" : root.green
                             elide: Text.ElideRight
@@ -381,7 +381,7 @@ Rectangle {
                     gesturePolicy: TapHandler.ReleaseWithinBounds   // knop: tik gaat niet door naar wat eronder ligt
                     id: musicTap
                     onTapped: {
-                        if (root.radioRow >= 0) root.stopRadio(); else root.playDaypart()
+                        if (root.radioRow >= 0) root.stopRadio(); else root.playChip()
                         console.info("Music chip tapped")
                     }
                 }
@@ -398,7 +398,7 @@ Rectangle {
                 border.width: 3 * root.s
                 Text {
                     anchors.centerIn: parent
-                    // Geen doorgestreepte luidspreker: die leek op 'radio uit'. Volume als getal.
+                    // Geen doorgestreepte luidspreker: die leek op 'radio uit'. Volume als woord (zacht, normaal, hard).
                     text: root.radioVolume < 0.5 ? "🔉" : "🔊"
                     font.family: root.emojiFont
                     font.pixelSize: 38 * root.f
@@ -406,8 +406,8 @@ Rectangle {
                 }
                 Text {
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 * root.f }
-                    text: Math.round(root.radioVolume * 100) + "%"
-                    font.pixelSize: 24 * root.f; font.bold: true
+                    text: root.volumeWord
+                    font.pixelSize: 20 * root.f; font.bold: true
                     color: root.contrast || root.glass ? "#FFFFFF" : root.green
                 }
                 TapHandler {
@@ -439,9 +439,12 @@ Rectangle {
                     source: weatherIcon.photo
                     visible: weatherIcon.photo !== ""
                 }
+                // Tik op het weer: het weerscherm (morgen, overmorgen)
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (weather.available) root.page = "weather" }
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (weather.available) root.page = "weather" }
                 Text {
                     visible: weather.available
                     text: weather.temperature + "°"
@@ -1086,8 +1089,22 @@ Rectangle {
                 boundsBehavior: Flickable.StopAtBounds
                 // Huidige (of volgende) activiteit in beeld houden
                 readonly property int focusRow: agenda.currentIndex >= 0 ? agenda.currentIndex : agenda.nextIndex
-                onFocusRowChanged: if (focusRow >= 0) positionViewAtIndex(Math.max(0, focusRow - 1), ListView.Beginning)
-                onCountChanged: if (focusRow >= 0) positionViewAtIndex(Math.max(0, focusRow - 1), ListView.Beginning)
+                onFocusRowChanged: Qt.callLater(showFocus)
+                onCountChanged: Qt.callLater(showFocus)
+                function showFocus() { forceLayout(); if (focusRow >= 0) positionViewAtIndex(Math.max(0, focusRow - 1), ListView.Beginning) }
+                onHeightChanged: Qt.callLater(showFocus)
+                Component.onCompleted: Qt.callLater(showFocus)
+                // Laatste rij die helemaal in beeld staat, en hoeveel er nog onder de rand zitten
+                readonly property int lastFull: {
+                    contentHeight; count   // opnieuw rekenen als er rijen bijkomen
+                    const bottom = contentY + height
+                    let i = indexAt(width / 2, bottom - 2)
+                    if (i < 0) return count - 1
+                    const it = itemAtIndex(i)
+                    if (it && it.y + it.height > bottom + 1) i -= 1
+                    return i
+                }
+                readonly property int moreBelow: Math.max(0, count - 1 - lastFull)
 
                 delegate: Rectangle {
                     required property var modelData
@@ -1153,6 +1170,36 @@ Rectangle {
                     wrapMode: Text.WordWrap
                     text: "Vandaag staat er niets op de planning."
                     font.pixelSize: 36 * root.f; color: root.soft
+                }
+            }
+            // Meer activiteiten onder de rand: zachte overgang en "nog 2 activiteiten ↓" (tik = verder kijken)
+            Rectangle {
+                anchors { left: dayList.left; right: dayList.right; bottom: dayList.bottom }
+                height: 90 * root.s
+                visible: dayList.moreBelow > 0
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.75; color: root.card }
+                }
+            }
+            Rectangle {
+                id: moreChip
+                anchors { horizontalCenter: dayList.horizontalCenter; bottom: dayList.bottom; bottomMargin: 6 * root.s }
+                visible: dayList.moreBelow > 0
+                width: moreText.implicitWidth + 48 * root.s
+                height: 64 * root.s
+                radius: height / 2
+                color: root.contrast ? "#000000" : root.green
+                border.color: root.contrast ? "#FFE14D" : "transparent"; border.width: 3 * root.s
+                Text {
+                    id: moreText
+                    anchors.centerIn: parent
+                    text: "nog " + dayList.moreBelow + (dayList.moreBelow === 1 ? " activiteit ↓" : " activiteiten ↓")
+                    font.pixelSize: 30 * root.f; font.bold: true; color: "#FFFFFF"
+                }
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: dayList.positionViewAtIndex(Math.min(dayList.count - 1, dayList.lastFull + 1), ListView.Beginning)
                 }
             }
         }
@@ -1336,6 +1383,12 @@ Rectangle {
                 const before = board.lastAlert.status
                 board.ack(id, "Rooktest")
                 console.info("V016: calm " + root.calm + " news " + root.showNews + " alert " + before + " seen " + (board.lastAlert.seenBy === "Rooktest"))
+            } else if (selfTest === "v017") {
+                agenda.setTestSetting("calm", true)
+                const chip = root.showRadioButton && root.chipStation !== ""
+                agenda.setTestSetting("radioButton", false)
+                const hidden = !(root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== ""))
+                console.info("V017: calm " + root.calm + " chip " + chip + " radio " + (root.radioRow >= 0 ? "on" : "off") + " hidden " + hidden + " station " + root.chipStation)
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1813,7 +1866,7 @@ Rectangle {
     // Welke tegels op het startscherm staan
     function tileOn(page) {
         return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || cfg.relax !== false)
-            && (page !== "talk" || cfg.talkTile === true) && (page !== "travel" || cfg.travelTile === true)
+            && (page !== "talk" || cfg.talkTile === true) && (page !== "travel" || (cfg.travelTile === true && (!!cfg.ovStop || !!cfg.nsStation)))
             && (page !== "presentations" || cfg.tilePres !== false) && (page !== "stream" || cfg.tileStream !== false)
             && (page !== "shortcuts" || cfg.tileLinks !== false)
     }
@@ -1865,6 +1918,7 @@ Rectangle {
     function stopRadio() { radioPlayer.stop(); radioRow = -1; radioSaver = false; volumePanel.visible = false }
     // Radiovolume (0 tot 1, in stappen van 10%), wordt onthouden
     property real radioVolume: Math.max(0, Math.min(1, Number(agenda.uiValue("radioVolume", 0.8))))
+    readonly property string volumeWord: radioVolume < 0.45 ? "zacht" : radioVolume < 0.75 ? "normaal" : "hard"
     function setVolume(v) {
         radioVolume = Math.max(0, Math.min(1, Math.round(v * 10) / 10))
         agenda.setUiValue("radioVolume", radioVolume)
@@ -1888,28 +1942,27 @@ Rectangle {
             anchors.centerIn: parent
             spacing: 18 * root.s
             VolButton { anchors.verticalCenter: parent.verticalCenter; label: "−"; onHit: root.setVolume(root.radioVolume - 0.1) }
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8 * root.s
-                Repeater {
-                    model: 10
-                    delegate: Rectangle {
-                        required property int index
-                        anchors.bottom: parent.bottom
-                        width: 26 * root.s; height: (30 + index * 6) * root.s; radius: 6 * root.s
-                        color: index < Math.round(root.radioVolume * 10) ? "#2E8B57" : (root.glass ? "#40FFFFFF" : "#DDE3EA")
-                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.setVolume((index + 1) / 10) }
+            // Drie standen in woorden: makkelijker dan een percentage
+            Repeater {
+                model: [{ w: "Zacht", v: 0.3 }, { w: "Normaal", v: 0.6 }, { w: "Hard", v: 0.9 }]
+                delegate: Rectangle {
+                    required property var modelData
+                    readonly property bool on: root.volumeWord === modelData.w.toLowerCase()
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: stepText.implicitWidth + 48 * root.s; height: 100 * root.s; radius: height / 2
+                    color: on ? "#2E8B57" : stepTap.pressed ? (root.glass ? "#40FFFFFF" : "#DDE3EA") : "transparent"
+                    border.color: root.contrast ? "#FFE14D" : on ? "transparent" : (root.glass ? "#55FFFFFF" : "#2E8B57"); border.width: 3 * root.s
+                    Text {
+                        id: stepText
+                        anchors.centerIn: parent
+                        text: modelData.w
+                        font.pixelSize: 40 * root.s; font.bold: true
+                        color: parent.on || root.glass || root.contrast ? "#FFFFFF" : "#1F2A44"
                     }
+                    TapHandler { id: stepTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.setVolume(modelData.v) }
                 }
             }
             VolButton { anchors.verticalCenter: parent.verticalCenter; label: "+"; onHit: root.setVolume(root.radioVolume + 0.1) }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 110 * root.s
-                horizontalAlignment: Text.AlignRight
-                text: Math.round(root.radioVolume * 100) + "%"
-                font.pixelSize: 40 * root.s; font.bold: true; color: root.glass || root.contrast ? "#FFFFFF" : "#1F2A44"
-            }
         }
     }
 
@@ -1923,6 +1976,20 @@ Rectangle {
         return false
     }
     readonly property string daypartNow: agenda.daypart
+    // Radioknop op het startscherm: eigen instelling (Beheer › Startscherm), los van het rustige startscherm.
+    // Zonder zender voor dit dagdeel (of 's nachts) de eerste zender uit de lijst.
+    readonly property bool showRadioButton: cfg.radioButton !== false
+    readonly property string chipStation: {
+        if (daypartStation !== "" && radio.isStation(radio.rowOfName(daypartStation))) return daypartStation
+        for (let r = 0; r < radio.count; ++r) if (radio.isStation(r)) return radio.nameAt(r)
+        return ""
+    }
+    function playChip() {
+        const row = chipStation !== "" ? radio.rowOfName(chipStation) : -1
+        if (row >= 0 && radio.isStation(row)) return playRadio(row)
+        console.info("Music chip: no station")
+        return false
+    }
     // Bij het opstarten de radio niet vanzelf aanzetten (beheer: Radio aan bij opstarten)
     property bool musicReady: false
     Timer {

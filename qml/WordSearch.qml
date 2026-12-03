@@ -110,15 +110,15 @@ Item {
             Text { text: "Thema: " + ws.theme; font.pixelSize: 46 * ws.g.s; font.bold: true; color: ws.g.ink }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: "Tik op de eerste letter en dan op de laatste letter van een woord."
-                font.pixelSize: 34 * ws.g.s; color: ws.g.soft
+                text: "👆  Tik op de eerste letter en dan op de laatste letter van een woord."
+                font.family: ws.g.emojiFont; font.pixelSize: 40 * ws.g.s; color: ws.g.ink
             }
             Repeater {
                 model: ws.words
                 delegate: Text {
                     required property var modelData
                     text: (modelData.found ? "✓  " : "•  ") + modelData.word
-                    font.pixelSize: 56 * ws.g.s; font.bold: true
+                    font.pixelSize: 64 * ws.g.s; font.bold: true
                     font.strikeout: modelData.found
                     color: modelData.found ? ws.good : ws.g.ink
                 }

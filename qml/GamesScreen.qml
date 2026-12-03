@@ -122,8 +122,10 @@ Rectangle {
             font.pixelSize: 64 * page.s; font.bold: true; color: page.ink
         }
         Text {
-            visible: page.game === "memory" || page.game === "puzzle"
-            text: page.game === "memory" ? "Beurten: " + page.turns : "Zetten: " + page.turns
+            // Geen prestatiedruk: alleen als de begeleiding het aanzet (beheer: Spelletjes › Score tonen), en positief
+            visible: agenda.settings.gameScore === true && (page.game === "memory" || page.game === "puzzle")
+            text: page.game === "memory" ? "Goed zo! " + page.cards.filter(c => c.found).length / 2 + " gevonden"
+                                         : page.tiles.filter((v, k) => v === k).length + " stukjes goed"
             font.pixelSize: 40 * page.s; color: page.soft
         }
     }

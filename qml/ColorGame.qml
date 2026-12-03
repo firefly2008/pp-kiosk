@@ -80,10 +80,11 @@ Item {
             Layout.fillHeight: true
             spacing: 20 * cg.g.s
             Text { text: "Kleurplaat: " + cg.pic.name; font.pixelSize: 50 * cg.g.s; font.bold: true; color: cg.g.ink }
+            // Uitleg met plaatjes, groot en donker
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: "Kies een kleur. Tik of veeg over de lichte vakjes van dezelfde kleur."
-                font.pixelSize: 34 * cg.g.s; color: cg.g.soft
+                text: "🎨  Kies een kleur\n👆  Tik of veeg over de lichte vakjes"
+                font.family: cg.g.emojiFont; font.pixelSize: 42 * cg.g.s; color: cg.g.ink; lineHeight: 1.2
             }
             Flow {
                 Layout.fillWidth: true
@@ -99,6 +100,17 @@ Item {
                         border.width: cg.brush === modelData ? 10 * cg.g.s : 3
                         scale: cg.brush === modelData ? 1.08 : 1
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: cg.brush = modelData }
+                        // Eerste keer: een wijzend handje op de gekozen kleur tot er iets gekleurd is
+                        Text {
+                            visible: cg.brush === modelData && cg.paint.every(x => !x)
+                            anchors { horizontalCenter: parent.right; top: parent.bottom; topMargin: -30 * cg.g.s }
+                            text: "👆"; font.family: cg.g.emojiFont; font.pixelSize: 70 * cg.g.s
+                            SequentialAnimation on anchors.topMargin {
+                                running: parent.visible; loops: Animation.Infinite
+                                NumberAnimation { to: -10 * cg.g.s; duration: 500; easing.type: Easing.InOutQuad }
+                                NumberAnimation { to: -30 * cg.g.s; duration: 500; easing.type: Easing.InOutQuad }
+                            }
+                        }
                     }
                 }
             }

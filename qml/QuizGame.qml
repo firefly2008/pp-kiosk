@@ -110,7 +110,7 @@ Item {
         spacing: 28 * quiz.g.s
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "Vraag " + (quiz.index + 1) + " van " + quiz.questions.length + "   ·   goed: " + quiz.score
+            text: "Vraag " + (quiz.index + 1) + " van " + quiz.questions.length + (agenda.settings.gameScore === true && quiz.score > 0 ? "   ·   Goed zo! " + quiz.score + " goed" : "")
             font.pixelSize: 40 * quiz.g.s; color: quiz.g.soft
         }
         Rectangle {

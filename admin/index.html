@@ -13,6 +13,7 @@ body{margin:0;font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--tekst);b
 header{background:var(--groen);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header img{width:36px;height:36px;border-radius:8px}
 header h1{font-size:22px;margin:0;flex:1}
+header .ver{font-size:16px;font-weight:bold;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px;white-space:nowrap}
 header select{font:inherit;padding:6px 10px;border-radius:10px;border:0;min-height:40px;width:auto;max-width:100%}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
 h2{font-size:20px;margin:28px 0 10px}
@@ -162,6 +163,7 @@ nav.cats button.dirty::after,nav.tabs button.dirty::after{content:"";display:inl
 .tile .toggle .hint{font-size:14px;width:100%;margin-left:30px}
 .tmove{display:flex;gap:4px}.tmove button{min-width:44px;padding:4px}
 /* Koppelingen */
+.note{background:var(--groen-licht);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
 .kstate{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
 .kstate.on{background:var(--groen-licht);color:var(--groen)}.kstate.off{background:#F1F2F5;color:var(--grijs)}
 .steps{margin:8px 0 12px;padding-left:24px;font-size:16px}.steps li{margin:3px 0}
@@ -185,6 +187,8 @@ a{color:var(--groen)}
   .rrow{grid-template-columns:60px 1fr}.rrow>input[data-k=url]{grid-column:1/-1}.week{grid-template-columns:1fr}
   nav.cats,nav.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   nav.cats button,nav.tabs button{flex:0 0 auto;min-height:48px}
+  /* Subtabs lopen door naar een tweede regel: niets valt buiten beeld */
+  nav.tabs{flex-wrap:wrap;overflow-x:visible}
   header h1{font-size:18px}main{padding:10px 10px 120px}.card{padding:14px}
   button,select,input[type=text],input[type=password],input[type=number]{min-height:46px;font-size:17px}
   .bar button{flex:1}
@@ -207,6 +211,7 @@ a{color:var(--groen)}
 <header>
   <img src="/icon.png" alt="">
   <h1 id="title">PP Kiosk beheer</h1>
+  <span class="ver" id="ver" hidden></span>
   <select id="target" hidden aria-label="Welke kiosk beheren"></select>
 </header>
 
@@ -232,12 +237,12 @@ a{color:var(--groen)}
     <div class="findres" id="findRes" hidden></div>
   </div>
   <div class="mode" role="group" aria-label="Weergave">
-    <button id="modeSimple" title="Alleen dagplanning, eten en berichten">Eenvoudig</button><button id="modeFull" class="on" title="Alle instellingen">Uitgebreid</button>
+    <button id="modeSimple" class="on" title="Alleen dagplanning, eten en berichten">Eenvoudig</button><button id="modeFull" title="Alle instellingen">Uitgebreid</button>
   </div>
 </div>
 
 <nav class="cats" id="cats" hidden>
-  <button data-cat="vandaag" class="on"><span class="ci">📅</span><span class="cn">Vandaag &amp; week</span><span class="nbadge" id="catBadge" hidden></span></button>
+  <button data-cat="vandaag" class="on"><span class="ci">🗓️</span><span class="cn">Vandaag &amp; week</span><span class="nbadge" id="catBadge" hidden></span></button>
   <button data-cat="start"><span class="ci">🏠</span><span class="cn">Startscherm</span></button>
   <button data-cat="inhoud"><span class="ci">🎬</span><span class="cn">Inhoud</span></button>
   <button data-cat="uiterlijk"><span class="ci">🎨</span><span class="cn">Uiterlijk &amp; hulp</span></button>
@@ -345,7 +350,12 @@ a{color:var(--groen)}
     <span>Startscherm</span>
     <div>
       <label class="toggle"><input type="checkbox" id="sCalm"> <b>Rustig startscherm</b>: alleen klok, NU, STRAKS, eten, Mijn dag en de tegels</label>
-      <p class="hint">Minder prikkels: geen nieuws, geen radioknop (alleen als er muziek speelt) en geen seizoensversiering. Goed voor cliënten die snel overprikkeld raken. Staat aan op nieuwe kiosken. Zet het uit als je nieuws of de radioknop wél wilt.</p>
+      <p class="hint">Minder prikkels: geen nieuws en geen seizoensversiering. Goed voor cliënten die snel overprikkeld raken. Staat aan op nieuwe kiosken. De radioknop zet je hieronder apart aan of uit.</p>
+    </div>
+    <span>Radio</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sRadioButton"> <b>Radioknop op het startscherm</b>: bovenin, tik = radio aan of uit</label>
+      <p class="hint">Speelt de zender van dit dagdeel (kies die bij <a href="#" data-go="media">Inhoud › Kijk &amp; luister</a>), anders de eerste zender uit de lijst. De radio gaat hiermee niet vanzelf aan. Ook bij een rustig startscherm.</p>
     </div>
   </div>
   <h2>Tegels op het startscherm</h2>
@@ -357,7 +367,7 @@ a{color:var(--groen)}
     <div class="tile" data-page="games"><span class="ti">🧩</span><label class="toggle"><input type="checkbox" id="sGames"> <b>Spelletjes</b> <span class="hint">memory, puzzel, quiz, woordzoeker, sudoku, kleuren</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="relax"><span class="ti">🌿</span><label class="toggle"><input type="checkbox" id="sRelax"> <b>Ontspanning</b> <span class="hint">ademhalen, natuurgeluiden, stoelgym, mijn muziek, meezingen, verhalen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="talk"><span class="ti">🗨️</span><label class="toggle"><input type="checkbox" id="sTalkTile"> <b>Praatkaart</b> <span class="hint">grote plaatjes zoals "Ik wil drinken" en "Ik heb pijn"</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
-    <div class="tile" data-page="travel"><span class="ti">🚌</span><label class="toggle"><input type="checkbox" id="sTravelTile"> <b>Onderweg</b> <span class="hint">vertrektijden dichtbij en verkeer (<a href="#" data-go="travel">halte kiezen</a>)</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="travel"><span class="ti">🚌</span><label class="toggle"><input type="checkbox" id="sTravelTile"> <b>Onderweg</b> <span class="hint">vertrektijden dichtbij en verkeer. Staat pas op het scherm als er een <a href="#" data-go="travel">halte of station</a> is gekozen.</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="weather"><span class="ti">⛅</span><label class="toggle"><input type="checkbox" id="sWeatherTile"> <b>Weer</b> <span class="hint">vandaag en de komende dagen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
   </div>
   <div class="card set">
@@ -443,7 +453,7 @@ a{color:var(--groen)}
       </div>
       <label class="toggle" style="margin-top:8px"><input type="checkbox" id="sMusAuto"> Vanzelf aanzetten als het dagdeel begint ('s nachts uit)</label>
       <label class="toggle"><input type="checkbox" id="sRadioAtStart"> Ook meteen aanzetten als de kiosk opstart</label>
-      <p class="hint">Standaard gaat de radio bij het opstarten niet vanzelf aan; pas bij het volgende dagdeel. Bovenin het startscherm staat een knop om de zender van nu aan of uit te zetten.</p>
+      <p class="hint">Standaard gaat de radio bij het opstarten niet vanzelf aan; pas bij het volgende dagdeel. De radioknop bovenin het startscherm zet je aan of uit bij <a href="#" data-go="tiles">Startscherm › Tegels</a>.</p>
     </div>
     <label for="sRadioRegion">Lokale radio</label>
     <div>
@@ -463,6 +473,13 @@ a{color:var(--groen)}
  <section id="tab-relax" hidden>
   <h2>Ontspanning &amp; spellen</h2>
   <p class="hint">De tegels Ontspanning en Spelletjes zet je aan of uit bij <a href="#" data-go="tiles">Startscherm › Tegels</a>.</p>
+  <div class="card set">
+    <span>Spelletjes</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sGameScore"> Score tonen in de spelletjes ("Goed zo! 3 gevonden")</label>
+      <p class="hint">Standaard uit: tellen kan druk geven. Zet het aan voor wie het leuk vindt.</p>
+    </div>
+  </div>
   <div class="card">
     <h3>Mijn muziek (favorieten met grote hoes)</h3>
     <p class="hint">Staat op het scherm bij Ontspanning › Mijn muziek. Vul artiest en titel in en tik op 🔍: de kiosk zoekt de albumhoes erbij. Link mag leeg: dan zoekt de kiosk het nummer op YouTube.</p>
@@ -646,6 +663,7 @@ a{color:var(--groen)}
  <section id="tab-keys" hidden>
   <h2>Koppelingen</h2>
   <p class="hint">Hier staan alle diensten van buiten die de kiosk gebruikt. Wat je invult blijft op de kiosk.</p>
+  <p class="note">💾 Elke kaart hieronder slaat <b>meteen</b> op met zijn eigen knop; je ziet dan "✓ Opgeslagen". De Opslaan-balk onderin is hier niet nodig.</p>
 
   <div class="card" id="uKeyBox">
     <h3>📷 Unsplash: foto's <span class="kstate" id="uKeyState"></span></h3>
@@ -864,6 +882,7 @@ async function start(){
     $('topbar').hidden = false;
     render(); renderFood(); renderScreen(); loadPictos(); loadWeek();
     clearDirty(); showTab(tab); showWho(); maybeWizard();
+    loadVersion();
     clearInterval(boardTimer); boardSeen = null; loadBoard(); boardTimer = setInterval(loadBoard, 10000);
   } catch (e) {
     if (base) { alert(e.message); switchTarget(''); return; }
@@ -1086,9 +1105,9 @@ $('addSpecial').onclick = () => { data.special.push({title: '', date: '', icon: 
 
 // ---------- Scherm ----------
 const S = {sName: 'name', sSpeak: 'speak', sChime: 'chime', sScale: 'textScale', sContrast: 'contrast', sSaver: 'screensaverMinutes', sRadioSaver: 'radioSaverMinutes',
-           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarqueeMode: 'marqueeMode', sMarqueeSpeed: 'marqueeSpeed', sMarqueeSeconds: 'marqueeSeconds', sRadioAtStart: 'radioAtStart', sNowLeft: 'nowLeft', sFullText: 'fullText', sCalm: 'calm', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
+           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarqueeMode: 'marqueeMode', sMarqueeSpeed: 'marqueeSpeed', sMarqueeSeconds: 'marqueeSeconds', sRadioAtStart: 'radioAtStart', sNowLeft: 'nowLeft', sFullText: 'fullText', sCalm: 'calm', sRadioButton: 'radioButton', sGameScore: 'gameScore', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
 async function renderScreen(){
-  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, marqueeMode: 'lopend', marqueeSeconds: 9, radioAtStart: false, nowLeft: true, fullText: true, calm: false, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, marqueeMode: 'lopend', marqueeSeconds: 9, radioAtStart: false, nowLeft: true, fullText: true, calm: false, radioButton: true, gameScore: false, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
   if (s.newsMarquee === false) { s.marqueeMode = 'wissel'; s.newsMarquee = true; }   // oude schakelaar 'lichtkrant uit' = één kop tegelijk
   try {
     const p = await api('GET', null, '/api/presentations');
@@ -1215,7 +1234,7 @@ $('uChips').addEventListener('click', e => { const b = e.target.closest('button[
 $('uGrid').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) uUse(b.dataset.id); });
 $('uUse').onclick = () => { const v = $('uLink').value.trim(); if (v) uUse(v); };
 $('uKeySave').onclick = async () => {
-  try { await api('PUT', {key: $('uKey').value.trim()}, '/api/unsplash/key'); $('uKey').value = ''; $('uKeyInfo').textContent = 'Opgeslagen. Foto\'s zoeken en foto\'s op de tegels werken nu.'; uKeyState(); }
+  try { await api('PUT', {key: $('uKey').value.trim()}, '/api/unsplash/key'); $('uKey').value = ''; await uKeyState(); $('uKeyInfo').textContent = '✓ Opgeslagen. Foto\'s zoeken en foto\'s op de tegels werken nu.'; }
   catch (e) { $('uKeyInfo').textContent = e.message; }
 };
 async function uKeyState(){
@@ -1467,14 +1486,16 @@ function setMode(s){
 }
 $('modeSimple').onclick = () => setMode(true);
 $('modeFull').onclick = () => setMode(false);
-try { simple = localStorage.getItem('ppmode') === 'simple'; } catch (e) {}
+// Standaard Eenvoudig (dagplanning, eten, berichten); Uitgebreid is voor de beheerder en wordt per apparaat onthouden
+simple = true;
+try { simple = localStorage.getItem('ppmode') !== 'full'; } catch (e) {}
 document.body.classList.toggle('simple', simple);
 $('modeSimple').classList.toggle('on', simple); $('modeFull').classList.toggle('on', !simple);
 
 // ---------- Zoeken naar een instelling ----------
 const TAB_WORDS = {agenda: 'mededelingen activiteiten planning week', food: 'eten menu diner verjaardag feest', board: 'bericht melding praatkaart',
   tiles: 'tegels startscherm foto icoon volgorde unsplash rustig prikkels', top: 'klok datum nieuws bovenbalk lichtkrant', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
-  links: 'website link', relax: 'ontspanning favorieten muziek meezingen verhalen spelletjes', travel: 'bus trein halte station verkeer ov ns',
+  links: 'website link', relax: 'ontspanning favorieten muziek meezingen verhalen spelletjes score', travel: 'bus trein halte station verkeer ov ns',
   look: 'thema achtergrond kleur glas unsplash seizoen versiering', read: 'tekst groot contrast knoppen slechtziend', speech: 'voorlezen spraak microfoon herinnering stem',
   saver: 'screensaver nacht dimmen fotoalbum', kiosks: 'status live meerdere kopiëren versie', keys: 'sleutel unsplash google agenda ns koppelen ical ntfy telefoon push melding',
   access: 'wachtwoord inloggen adres back-up herstel', system: 'naam vastlopen offline internet gebruik statistiek wizard'};
@@ -1597,7 +1618,7 @@ async function loadGcal(){
 $('gcalSave').onclick = async () => {
   const url = $('gcalUrl').value.trim();
   if (!/^(https?|webcal):\/\//.test(url)) { alert('Plak de hele link, die begint met https://'); return; }
-  try { await api('PUT', {url}, '/api/calendar'); $('gcalUrl').value = ''; $('gcalInfo').textContent = 'Gekoppeld. Ophalen…'; setTimeout(loadGcal, 4000); } catch (e) { alert(e.message); }
+  try { await api('PUT', {url}, '/api/calendar'); $('gcalUrl').value = ''; $('gcalInfo').textContent = '✓ Gekoppeld. Ophalen…'; setTimeout(loadGcal, 4000); } catch (e) { alert(e.message); }
 };
 $('gcalOff').onclick = async () => { if (!confirm('Google Agenda loskoppelen?')) return; try { await api('PUT', {url: ''}, '/api/calendar'); loadGcal(); } catch (e) { alert(e.message); } };
 // ---------- Berichtenbord ----------
@@ -1668,11 +1689,18 @@ for (const kind of ['ov', 'ns']) {
 }
 $('pushSave').onclick = async () => {
   const url = $('pushUrl').value.trim(); if (!url) return;
-  try { await api('PUT', {url}, '/api/alert/push'); $('pushUrl').value = ''; loadKeys(); $('pushInfo').textContent = 'Opgeslagen. Klik op Test.'; } catch (e) { alert(e.message); }
+  try { await api('PUT', {url}, '/api/alert/push'); $('pushUrl').value = ''; loadKeys(); $('pushInfo').textContent = '✓ Opgeslagen. Klik op Test.'; } catch (e) { alert(e.message); }
 };
 $('pushTest').onclick = async () => { $('pushInfo').textContent = 'Bezig…'; try { const j = await api('POST', {}, '/api/alert/push'); $('pushInfo').textContent = j.message; } catch (e) { $('pushInfo').textContent = e.message; } };
 $('pushOff').onclick = async () => { if (!confirm('Telefoonmeldingen uitzetten?')) return; try { await api('PUT', {url: ''}, '/api/alert/push'); loadKeys(); } catch (e) { alert(e.message); } };
-$('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? 'Opgeslagen.' : 'Sleutel verwijderd.'; loadKeys(); } catch (e) { alert(e.message); } };
+$('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? '✓ Opgeslagen.' : '✓ Sleutel verwijderd.'; loadKeys(); } catch (e) { alert(e.message); } };
+
+// ---------- Versie bovenin ----------
+async function loadVersion(){
+  const el = $('ver');
+  try { const j = await api('GET', null, '/api/status'); el.textContent = 'versie ' + j.version; el.hidden = !j.version; }
+  catch (e) { el.hidden = true; }
+}
 
 // ---------- Status van de kiosken ----------
 async function loadStatus(){
@@ -1909,7 +1937,7 @@ $('accSave').onclick = async () => {
   try {
     await api('PUT', {user, pass}, '/api/access');
     $('aPass').value = ''; $('aPass2').value = '';
-    $('accInfo').textContent = 'Opgeslagen. Log voortaan in met ' + user + ' en dit wachtwoord.';
+    $('accInfo').textContent = '✓ Opgeslagen. Log voortaan in met ' + user + ' en dit wachtwoord.';
     loadAccess();
   } catch (e) { $('accInfo').textContent = e.message; }
 };
