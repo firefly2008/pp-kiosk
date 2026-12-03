@@ -735,7 +735,7 @@ Rectangle {
                         { title: "Praatkaart", icon: "🗨️", line: "", tint: "#D6457A", calm: "#8A5A6E", page: "talk" },
                         { title: "Onderweg", icon: "🚌", line: "", tint: "#3F7FC0", calm: "#4D6A86", page: "travel" },
                         { title: weather.available ? "Weer " + weather.temperature + "°" : "Weer", icon: weather.available ? weather.icon : "⛅", line: "", tint: "#4FB3C9", calm: "#4F7A86", page: "weather" }
-                    ].filter(t => root.tileOn(t.page))
+                    ].filter(t => root.tileOn(t.page)).sort((a, b) => root.tileRank(a.page) - root.tileRank(b.page))
                     delegate: Rectangle {
                         id: tileBox
                         required property var modelData
@@ -957,7 +957,7 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
-                        text: "Of log in met de vaste inlognaam en het wachtwoord (in te stellen op de beheerpagina, tabblad Toegang)."
+                        text: "Of log in met de vaste inlognaam en het wachtwoord (in te stellen op de beheerpagina: Beheer › Toegang & back-up)."
                         font.pixelSize: 26 * root.s; color: adminCard.soft
                     }
                     Row {
@@ -1292,7 +1292,7 @@ Rectangle {
         }
     }
 
-    // ---------- Berichtenbord: bericht van de begeleiding (beheer: Communicatie > Berichtenbord) ----------
+    // ---------- Berichtenbord: bericht van de begeleiding (beheer: Vandaag & week > Berichten) ----------
     readonly property var boardMsg: board.current
     Connections {
         target: board
@@ -1507,6 +1507,12 @@ Rectangle {
         console.info("Radio playing: " + radio.nameAt(row))
         stats.count("radio", radio.nameAt(row))
         return true
+    }
+    // Volgorde van de tegels zoals ingesteld in het beheer (niet genoemd = achteraan, in de standaardvolgorde)
+    function tileRank(page) {
+        const order = cfg.tileOrder || []
+        const i = order.indexOf(page)
+        return i < 0 ? 100 + ["presentations", "stream", "shortcuts", "games", "relax", "talk", "travel", "weather"].indexOf(page) : i
     }
     // Welke tegels op het startscherm staan
     function tileOn(page) {

@@ -393,6 +393,18 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
              {QStringLiteral("auto"), music.value(QStringLiteral("auto")).toBool(false)},
          }},
     };
+    // Volgorde van de tegels op het startscherm (alleen bekende tegels, elk één keer)
+    {
+        static const QStringList known{QStringLiteral("presentations"), QStringLiteral("stream"), QStringLiteral("shortcuts"), QStringLiteral("games"),
+                                       QStringLiteral("relax"), QStringLiteral("talk"), QStringLiteral("travel"), QStringLiteral("weather")};
+        QJsonArray order;
+        QStringList seen;
+        for (const QJsonValue &v : si.value(QStringLiteral("tileOrder")).toArray()) {
+            const QString page = v.toString();
+            if (known.contains(page) && !seen.contains(page)) { seen << page; order.append(page); }
+        }
+        settings.insert(QStringLiteral("tileOrder"), order);
+    }
     // Foto's op de tegels kiest de kiosk zelf (Unsplash): de huidige foto's houden
     settings.insert(QStringLiteral("tilePhotoFiles"), m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("tilePhotoFiles")).toObject());
     m_data = QJsonObject{{QStringLiteral("version"), 3}, {QStringLiteral("items"), items}, {QStringLiteral("messages"), messages},

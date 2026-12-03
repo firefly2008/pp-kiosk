@@ -1,6 +1,6 @@
 // Praatkaart: grote plaatjes om te laten zien wat je wilt of voelt ("Ik wil drinken", "Ik heb pijn").
 // Tik: de kaart komt groot in beeld en wordt hardop gezegd; als het in het beheer aan staat,
-// krijgt de begeleiding een melding op de beheerpagina (Communicatie > Berichtenbord).
+// krijgt de begeleiding een melding op de beheerpagina (Vandaag & week > Berichten).
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
 import QtQuick.Layouts

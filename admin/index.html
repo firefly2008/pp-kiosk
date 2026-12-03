@@ -13,7 +13,7 @@ body{margin:0;font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--tekst);b
 header{background:var(--groen);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header img{width:36px;height:36px;border-radius:8px}
 header h1{font-size:22px;margin:0;flex:1}
-header select{font:inherit;padding:6px 10px;border-radius:10px;border:0;min-height:40px}
+header select{font:inherit;padding:6px 10px;border-radius:10px;border:0;min-height:40px;width:auto;max-width:100%}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
 h2{font-size:20px;margin:28px 0 10px}
 h3{font-size:18px;margin:0 0 8px}
@@ -122,6 +122,51 @@ progress{width:100%;height:16px}
 .pickres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pickres button{font-size:15px;min-height:40px}
 .remote{background:#FFF4CC;border:1px solid #F6C85F;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+/* Bovenbalk: welke kiosk, zoeken, eenvoudig/uitgebreid */
+.topbar{display:flex;gap:12px;align-items:center;max-width:1100px;margin:0 auto;padding:12px 16px 0;flex-wrap:wrap}
+.who{display:flex;gap:8px;align-items:center;font-size:17px;background:#fff;border:1px solid var(--lijn);border-radius:999px;padding:6px 14px}
+.who .dot{width:14px;height:14px;border-radius:50%;background:var(--groen);flex:none}
+.who.remote{border-width:2px;border-color:currentColor;font-weight:600}
+.find{position:relative;flex:1;min-width:220px}
+.find input{width:100%;font:inherit;padding:8px 14px;border:1px solid var(--lijn);border-radius:999px;background:#fff;min-height:44px}
+.findres{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--lijn);border-radius:12px;box-shadow:0 8px 24px #0002;z-index:20;padding:6px;max-height:60vh;overflow:auto}
+.findres button{display:block;width:100%;text-align:left;border:0;border-radius:8px;min-height:40px}
+.findres button:hover,.findres button:focus{background:var(--groen-licht)}
+.findres p{margin:6px 10px}
+.mode{display:inline-flex;border:1px solid var(--lijn);border-radius:999px;overflow:hidden;background:#fff}
+.mode button{border:0;border-radius:0;min-height:40px;padding:6px 14px;font-weight:600}
+.mode button.on{background:var(--groen);color:#fff}
+body.simple nav.cats{display:none}
+nav.cats button .ci{margin-right:6px}
+/* Stip bij een tabblad of categorie met wijzigingen die nog niet zijn opgeslagen */
+nav.cats button.dirty::after,nav.tabs button.dirty::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#E67E22;margin-left:7px;vertical-align:middle}
+.bar.unsaved{background:#FFF4CC;border-top-color:#F6C85F}
+#status.unsaved{color:#8A5A00;font-weight:600}
+#status.ok{color:var(--groen);font-weight:600}
+@keyframes flash{0%,40%{box-shadow:0 0 0 4px #F6C85F;background:#FFF9E0}100%{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash 2.2s ease-out;border-radius:10px}
+/* Tegellijst */
+.tile{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--lijn)}
+.tile:last-child{border:none}
+.tile .ti{font-size:30px;text-align:center}
+.tile .toggle{flex-wrap:wrap}
+.tile .toggle .hint{font-size:14px;width:100%;margin-left:30px}
+.tmove{display:flex;gap:4px}.tmove button{min-width:44px;padding:4px}
+/* Koppelingen */
+.kstate{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.kstate.on{background:var(--groen-licht);color:var(--groen)}.kstate.off{background:#F1F2F5;color:var(--grijs)}
+.steps{margin:8px 0 12px;padding-left:24px;font-size:16px}.steps li{margin:3px 0}
+details.more summary{cursor:pointer;color:var(--groen);font-weight:600;font-size:15px;margin-top:6px}
+a{color:var(--groen)}
+/* Welkomstwizard */
+#wizard{max-width:560px;padding:24px}
+#wizard h2{margin-top:0}
+.wthemes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
+.wthemes button{display:flex;flex-direction:column;gap:4px;align-items:center;padding:10px}
+.wthemes button.on{outline:3px solid var(--groen)}
+.wthemes .sw{width:100%;height:46px;border-radius:8px}
+.sw1{background:linear-gradient(90deg,#A7D8F0,#F6C85F,#F4A6A0)}.sw2{background:linear-gradient(90deg,#1F3A5F,#D8C8A8,#9DB39A)}.sw3{background:linear-gradient(135deg,#141B2D,#3B2F6B,#1D4D5C)}
+.wnav{display:flex;gap:8px;align-items:center;margin-top:18px}.wnav .wdots{flex:1;text-align:center;color:var(--grijs)}
 @media (max-width:900px){.week{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 @media (max-width:700px){.lrow{grid-template-columns:56px 1fr}.lrow>*:nth-child(n+3){grid-column:1/-1}.pres{grid-template-columns:1fr}
   .fields{grid-template-columns:1fr 1fr}.fields>div:nth-child(3){grid-column:1/-1}.row{grid-template-columns:48px 1fr}.tools{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
@@ -133,7 +178,20 @@ progress{width:100%;height:16px}
   nav.cats button,nav.tabs button{flex:0 0 auto;min-height:48px}
   header h1{font-size:18px}main{padding:10px 10px 120px}.card{padding:14px}
   button,select,input[type=text],input[type=password],input[type=number]{min-height:46px;font-size:17px}
-  .bar button{flex:1}}
+  .bar button{flex:1}
+  /* Telefoon: de 5 categorieën als vaste balk onderin, Opslaan erboven */
+  nav.cats{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--lijn);gap:2px;overflow:visible;max-width:none}
+  nav.cats button{flex:1 1 0;min-width:0;flex-direction:column;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:4px 2px;min-height:58px;font-size:11px;line-height:1.1;font-weight:600}
+  nav.cats button .ci{font-size:22px;margin:0 0 2px}
+  nav.cats button .cn{white-space:normal;text-align:center}
+  nav.cats button{position:relative}nav.cats button.dirty::after{position:absolute;margin:0;top:6px;right:calc(50% - 22px)}
+  .bar{bottom:66px}
+  body.simple .bar{bottom:0}
+  main{padding-bottom:180px}
+  .topbar{padding:8px 10px 0}
+  .find{order:3;flex-basis:100%}
+  .tile{grid-template-columns:36px 1fr}.tmove{grid-column:2}
+  .wthemes{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -149,7 +207,7 @@ progress{width:100%;height:16px}
   <input id="code" inputmode="numeric" maxlength="6" autocomplete="off">
   <p><button class="primary" id="go">Verder</button></p>
   <h2>Of: inloggen met naam en wachtwoord</h2>
-  <p class="hint">Werkt alleen als dit op het tabblad Toegang is ingesteld.</p>
+  <p class="hint">Werkt alleen als dit is ingesteld bij Beheer › Toegang &amp; back-up.</p>
   <label for="lUser">Inlognaam</label>
   <input id="lUser" autocomplete="username" autocapitalize="off">
   <label for="lPass">Wachtwoord</label>
@@ -158,43 +216,49 @@ progress{width:100%;height:16px}
   <p id="loginErr" class="hint"></p>
 </div>
 
+<div class="topbar" id="topbar" hidden>
+  <div class="who" id="who"><span class="dot" id="whoDot"></span><span>Je beheert: <b id="whoName">deze kiosk</b></span></div>
+  <div class="find">
+    <input type="search" id="find" placeholder="🔍 Zoek een instelling, bijv. klok, nacht, radio" aria-label="Instelling zoeken" autocomplete="off">
+    <div class="findres" id="findRes" hidden></div>
+  </div>
+  <div class="mode" role="group" aria-label="Weergave">
+    <button id="modeSimple" title="Alleen dagplanning, eten en berichten">Eenvoudig</button><button id="modeFull" class="on" title="Alle instellingen">Uitgebreid</button>
+  </div>
+</div>
+
 <nav class="cats" id="cats" hidden>
-  <button data-cat="dag" class="on">📅 Dagstructuur</button>
-  <button data-cat="media">🎧 Media</button>
-  <button data-cat="spel">🧩 Spellen &amp; ontspanning</button>
-  <button data-cat="com">💬 Communicatie</button>
-  <button data-cat="info">ℹ️ Info</button>
-  <button data-cat="scherm">🎨 Scherm &amp; thema</button>
-  <button data-cat="tech">⚙️ Techniek</button>
+  <button data-cat="vandaag" class="on"><span class="ci">📅</span><span class="cn">Vandaag &amp; week</span></button>
+  <button data-cat="start"><span class="ci">🏠</span><span class="cn">Startscherm</span></button>
+  <button data-cat="inhoud"><span class="ci">🎬</span><span class="cn">Inhoud</span></button>
+  <button data-cat="uiterlijk"><span class="ci">🎨</span><span class="cn">Uiterlijk &amp; hulp</span></button>
+  <button data-cat="beheer"><span class="ci">⚙️</span><span class="cn">Beheer</span></button>
 </nav>
 <nav class="tabs" id="tabs" hidden>
-  <button data-tab="agenda" data-cat="dag" class="on">Dagplanning</button>
-  <button data-tab="food" data-cat="dag">Eten &amp; feest</button>
-  <button data-tab="remind" data-cat="dag">Herinneren &amp; voorlezen</button>
-  <button data-tab="gcal" data-cat="dag">Google Agenda</button>
-  <button data-tab="pres" data-cat="media">Presentaties</button>
-  <button data-tab="media" data-cat="media">Kijk &amp; luister</button>
-  <button data-tab="music" data-cat="media">Muziek</button>
-  <button data-tab="links" data-cat="media">Snelkoppelingen</button>
-  <button data-tab="relax" data-cat="media">Ontspanning</button>
-  <button data-tab="play" data-cat="spel">Spellen &amp; ontspanning</button>
-  <button data-tab="comm" data-cat="com">Spraak &amp; berichten</button>
-  <button data-tab="info" data-cat="info">Nieuws, weer &amp; kalender</button>
-  <button data-tab="look" data-cat="scherm">Uiterlijk</button>
-  <button data-tab="home" data-cat="scherm">Startscherm</button>
-  <button data-tab="saver" data-cat="scherm">Screensaver &amp; nacht</button>
-  <button data-tab="live" data-cat="tech">Live</button>
-  <button data-tab="status" data-cat="tech">Status kiosken</button>
-  <button data-tab="stats" data-cat="tech">Gebruik</button>
-  <button data-tab="backup" data-cat="tech">Back-up</button>
-  <button data-tab="access" data-cat="tech">Toegang</button>
-  <button data-tab="kiosks" data-cat="tech">Kiosken</button>
-  <button data-tab="system" data-cat="tech">Systeem</button>
+  <button data-tab="agenda" data-cat="vandaag" class="on">Dagplanning</button>
+  <button data-tab="food" data-cat="vandaag">Eten &amp; feest</button>
+  <button data-tab="board" data-cat="vandaag">Berichten</button>
+  <button data-tab="tiles" data-cat="start">Tegels</button>
+  <button data-tab="top" data-cat="start">Klok &amp; bovenbalk</button>
+  <button data-tab="pres" data-cat="inhoud">Presentaties</button>
+  <button data-tab="media" data-cat="inhoud">Kijk &amp; luister</button>
+  <button data-tab="links" data-cat="inhoud">Snelkoppelingen</button>
+  <button data-tab="relax" data-cat="inhoud">Ontspanning &amp; spellen</button>
+  <button data-tab="travel" data-cat="inhoud">Onderweg</button>
+  <button data-tab="look" data-cat="uiterlijk">Thema &amp; achtergrond</button>
+  <button data-tab="read" data-cat="uiterlijk">Leesbaarheid</button>
+  <button data-tab="speech" data-cat="uiterlijk">Spraak &amp; voorlezen</button>
+  <button data-tab="saver" data-cat="uiterlijk">Screensaver &amp; nacht</button>
+  <button data-tab="kiosks" data-cat="beheer">Kiosken</button>
+  <button data-tab="keys" data-cat="beheer">Koppelingen</button>
+  <button data-tab="access" data-cat="beheer">Toegang &amp; back-up</button>
+  <button data-tab="system" data-cat="beheer">Systeem</button>
 </nav>
 
 <main id="app" hidden>
  <div class="remote" id="remoteNote" hidden></div>
 
+ <!-- ===================== Vandaag & week ===================== -->
  <section id="tab-agenda">
   <h2>Mededelingen</h2>
   <div class="card">
@@ -213,14 +277,14 @@ progress{width:100%;height:16px}
   <p class="hint">Vetgedrukt = alleen op die datum. Het overzicht ververst na Opslaan.</p>
 
   <h2>Activiteiten</h2>
-  <p class="hint">Kies per activiteit: elke week op vaste dagen, of alleen op één datum (bijvoorbeeld een uitje of de kapper).</p>
+  <p class="hint">Kies per activiteit: elke week op vaste dagen, of alleen op één datum (bijvoorbeeld een uitje of de kapper). Afspraken uit Google Agenda komen er vanzelf bij: <a href="#" data-go="keys">koppelen bij Koppelingen</a>.</p>
   <div id="items"></div>
   <button id="add">+ Activiteit toevoegen</button>
  </section>
 
  <section id="tab-food" hidden>
   <h2>Menu van de week</h2>
-  <p class="hint">Staat op het startscherm onder "Vandaag eten". De kiosk maakt er ook automatisch een presentatie van: "Menu van de week", met een foto, de dag en de tijd van het diner.</p>
+  <p class="hint">Staat op het startscherm onder "Vandaag eten". De kiosk maakt er ook vanzelf een presentatie van: "Menu van de week", met een foto, de dag en de tijd van het diner.</p>
   <div class="card">
     <label for="sDinner">Tijd van het diner</label>
     <input type="time" id="sDinner" style="width:auto">
@@ -234,12 +298,76 @@ progress{width:100%;height:16px}
     </div>
     <div>
       <h2>Bijzondere dagen</h2>
-      <p class="hint">Bijvoorbeeld Koningsdag (elk jaar) of een feestje (één datum).</p>
+      <p class="hint">Bijvoorbeeld een uitje (één datum) of een vaste feestdag (elk jaar).</p>
       <div class="card"><div id="special"></div><button id="addSpecial">+ Bijzondere dag</button></div>
+    </div>
+  </div>
+  <div class="card set">
+    <span>Feestdagen</span>
+    <label class="toggle"><input type="checkbox" id="sHolidays"> Nederlandse feestdagen vanzelf tonen (Pasen, Koningsdag, Sinterklaas, Kerst en meer)</label>
+    <span>Feestbalk</span>
+    <label class="toggle"><input type="checkbox" id="sParty"> Feestbalk met confetti op een verjaardag of feestdag</label>
+  </div>
+ </section>
+
+ <section id="tab-board" hidden>
+  <h2>Berichten naar het scherm</h2>
+  <div class="card">
+    <p class="hint">Stuur een kort bericht naar het scherm. Het blijft groot in beeld tot iemand op "Gelezen" tikt; hieronder zie je wanneer. Meldingen van de praatkaart staan hier ook (🔔). Deze pagina kijkt elke 15 tellen of er iets nieuws is.</p>
+    <div class="usearch"><input type="text" id="boardFrom" maxlength="40" placeholder="Van (je naam)" style="max-width:200px"><input type="text" id="boardText" maxlength="300" placeholder="Bijvoorbeeld: Om 15:00 komt je zus op bezoek!"><button id="boardSend" class="primary">Versturen</button></div>
+    <div id="boardList"></div>
+    <p><button id="boardClear">Lijst leegmaken</button></p>
+  </div>
+  <div class="card set">
+    <span>Meldingen van de praatkaart</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sTalkAlert"> Bij pijn, niet goed voelen, wc, "kun je even komen" en help: melding hierboven, met een piepje</label>
+      <p class="hint">De tegel Praatkaart zelf zet je aan bij <a href="#" data-go="tiles">Startscherm › Tegels</a>.</p>
     </div>
   </div>
  </section>
 
+ <!-- ===================== Startscherm ===================== -->
+ <section id="tab-tiles" hidden>
+  <h2>Tegels op het startscherm</h2>
+  <p class="hint">Vink aan welke tegels er staan. Met ↑ en ↓ zet je ze in de volgorde die je wilt. Elke kiosk heeft eigen tegels: kies bovenaan welke kiosk je beheert.</p>
+  <div class="card" id="tileList">
+    <div class="tile" data-page="presentations"><span class="ti">🖼️</span><label class="toggle"><input type="checkbox" id="sTilePres"> <b>Presentaties</b> <span class="hint">PowerPoints, foto's en het menu van de week</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="stream"><span class="ti">🎧</span><label class="toggle"><input type="checkbox" id="sTileStream"> <b>Kijk &amp; luister</b> <span class="hint">tv, radio, podcasts en muziek</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="shortcuts"><span class="ti">⭐</span><label class="toggle"><input type="checkbox" id="sTileLinks"> <b>Snelkoppelingen</b> <span class="hint">grote knoppen naar websites</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="games"><span class="ti">🧩</span><label class="toggle"><input type="checkbox" id="sGames"> <b>Spelletjes</b> <span class="hint">memory, puzzel, quiz, woordzoeker, sudoku, kleuren</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="relax"><span class="ti">🌿</span><label class="toggle"><input type="checkbox" id="sRelax"> <b>Ontspanning</b> <span class="hint">ademhalen, natuurgeluiden, stoelgym, mijn muziek, meezingen, verhalen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="talk"><span class="ti">🗨️</span><label class="toggle"><input type="checkbox" id="sTalkTile"> <b>Praatkaart</b> <span class="hint">grote plaatjes zoals "Ik wil drinken" en "Ik heb pijn"</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="travel"><span class="ti">🚌</span><label class="toggle"><input type="checkbox" id="sTravelTile"> <b>Onderweg</b> <span class="hint">vertrektijden dichtbij en verkeer (<a href="#" data-go="travel">halte kiezen</a>)</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="weather"><span class="ti">⛅</span><label class="toggle"><input type="checkbox" id="sWeatherTile"> <b>Weer</b> <span class="hint">vandaag en de komende dagen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+  </div>
+  <div class="card set">
+    <span>Foto's op de tegels</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sTilePhotos"> Foto in plaats van icoon (Unsplash)</label>
+      <p class="hint">De kiosk zoekt zelf bij elke tegel een passende foto. Elke week komen er nieuwe. Nodig: een gratis Unsplash-sleutel, <a href="#" data-go="keys">in te vullen bij Koppelingen</a>. Bij hoog contrast blijven de iconen staan. <span id="tilePhotoInfo"></span></p>
+      <button id="tilePhotoNow">Nu nieuwe foto's</button>
+      <p id="tilePhotoCredits" class="hint"></p>
+    </div>
+  </div>
+ </section>
+
+ <section id="tab-top" hidden>
+  <h2>Klok &amp; bovenbalk</h2>
+  <div class="card set">
+    <label for="sClock">Klok</label>
+    <select id="sClock"><option value="digitaal">Cijfers (09:30)</option><option value="analoog">Wijzerklok (groot, met wijzers)</option></select>
+
+    <span>Dag en seizoen</span>
+    <label class="toggle"><input type="checkbox" id="sDayBig"> Dag, datum en seizoen groot bovenaan ("Vrijdag 27 november · herfst")</label>
+
+    <span>Nieuws</span>
+    <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm (wisselt met de mededelingen)</label>
+  </div>
+  <p class="hint">Mededelingen typ je bij <a href="#" data-go="agenda">Dagplanning</a>.</p>
+ </section>
+
+ <!-- ===================== Inhoud ===================== -->
  <section id="tab-pres" hidden>
   <h2>Presentatie toevoegen of bijwerken</h2>
   <div class="card">
@@ -263,41 +391,7 @@ progress{width:100%;height:16px}
   <h2>Kijk &amp; luister</h2>
   <p class="hint">Vink aan welke diensten en zenders op de kiosk staan.</p>
   <div id="mediaLists"></div>
- </section>
-
- <section id="tab-links" hidden>
-  <h2>Snelkoppelingen</h2>
-  <p class="hint">Grote tegels op de kiosk. Groep = kopje waaronder de tegel staat (bijv. Tv, Radio, Online).</p>
-  <div id="links"></div>
-  <button id="addLink">+ Snelkoppeling toevoegen</button>
- </section>
-
- <section id="tab-remind" hidden>
-  <h2>Herinneren &amp; voorlezen</h2>
-  <div class="card set">
-    <span>Voorlezen</span>
-    <div>
-      <label class="toggle"><input type="checkbox" id="sSpeak"> Activiteit hardop zeggen als hij begint</label>
-      <label class="toggle"><input type="checkbox" id="sChime"> Eerst een geluidje</label>
-      <p class="hint">Tikken op "Nu" of "Vandaag eten" leest ook voor. Gebruikt de Nederlandse stem van Windows.</p>
-    </div>
-
-    <label for="sRemind">Herinnering vooraf</label>
-    <div>
-      <select id="sRemind"><option value="0">Uit</option><option value="5">5 minuten van tevoren</option><option value="10">10 minuten van tevoren</option><option value="15">15 minuten van tevoren</option></select>
-      <label class="toggle" style="margin-top:8px"><input type="checkbox" id="sRemindSound"> Met een geluidje</label>
-      <p class="hint">Een grote melding op het scherm: "Over 5 minuten: Lunch". Tik om hem weg te halen.</p>
-    </div>
-    <span>Voorlezen bij tikken</span>
-    <div>
-      <label class="toggle"><input type="checkbox" id="sReadAloud"> Tik op een activiteit, "Nu", het eten, het nieuws of een bericht: de kiosk leest het voor</label>
-      <p class="hint">Ook de quiz leest de vragen voor. Gebruikt de Nederlandse stem van Windows.</p>
-    </div>
-  </div>
- </section>
-
- <section id="tab-music" hidden>
-  <h2>Muziek</h2>
+  <h2>Radio vanzelf</h2>
   <div class="card set">
     <span>Muziek per dagdeel</span>
     <div>
@@ -315,19 +409,23 @@ progress{width:100%;height:16px}
       <p class="hint">De regionale omroep staat dan altijd vooraan bij de radio.</p>
     </div>
   </div>
-  <div class="card">
-    <h3>Mijn muziek (favorieten met grote hoes)</h3>
-    <p class="hint">Staat op het scherm bij Ontspanning &gt; Mijn muziek. Vul artiest en titel in en tik op 🔍: de kiosk zoekt de albumhoes erbij. Link mag leeg: dan zoekt de kiosk het nummer op YouTube.</p>
-    <div id="favs"></div>
-    <p><button id="addFav">＋ Favoriet toevoegen</button></p>
-  </div>
+ </section>
+
+ <section id="tab-links" hidden>
+  <h2>Snelkoppelingen</h2>
+  <p class="hint">Grote tegels op de kiosk. Groep = kopje waaronder de tegel staat (bijv. Tv, Radio, Online).</p>
+  <div id="links"></div>
+  <button id="addLink">+ Snelkoppeling toevoegen</button>
  </section>
 
  <section id="tab-relax" hidden>
-  <h2>Ontspanning</h2>
-  <div class="card set">
-    <span>Tegel</span>
-    <label class="toggle"><input type="checkbox" id="sRelax"> Tegel "Ontspanning" op het startscherm: ademhalen, natuurgeluiden, stoelgym, mijn muziek, meezingen, verhalen en dieren live</label>
+  <h2>Ontspanning &amp; spellen</h2>
+  <p class="hint">De tegels Ontspanning en Spelletjes zet je aan of uit bij <a href="#" data-go="tiles">Startscherm › Tegels</a>.</p>
+  <div class="card">
+    <h3>Mijn muziek (favorieten met grote hoes)</h3>
+    <p class="hint">Staat op het scherm bij Ontspanning › Mijn muziek. Vul artiest en titel in en tik op 🔍: de kiosk zoekt de albumhoes erbij. Link mag leeg: dan zoekt de kiosk het nummer op YouTube.</p>
+    <div id="favs"></div>
+    <p><button id="addFav">＋ Favoriet toevoegen</button></p>
   </div>
   <div class="card">
     <h3>Links bij Ontspanning</h3>
@@ -337,63 +435,10 @@ progress{width:100%;height:16px}
   </div>
  </section>
 
- <section id="tab-play" hidden>
-  <h2>Spellen &amp; ontspanning</h2>
+ <section id="tab-travel" hidden>
+  <h2>Onderweg</h2>
+  <p class="hint">Staat op de tegel Onderweg (aanzetten bij <a href="#" data-go="tiles">Startscherm › Tegels</a>).</p>
   <div class="card set">
-    <span>Spelletjes</span>
-    <label class="toggle"><input type="checkbox" id="sGames"> Tegel "Spelletjes" op het startscherm (memory en puzzel)</label>
-  </div>
- </section>
-
- <section id="tab-gcal" hidden>
-  <h2>Google Agenda</h2>
-  <div class="card">
-    <p class="hint">Afspraken uit Google Agenda (of een andere agenda met een iCal-link) komen vanzelf in de dagplanning, met een 📅. Ze worden elk kwartier opgehaald en staan ook op het scherm als er even geen internet is. Afspraken voor de hele dag komen bij de mededelingen.</p>
-    <p class="hint"><b>Zo vind je de link:</b> open Google Agenda op een computer &gt; tandwiel &gt; Instellingen &gt; kies links de agenda &gt; "Agenda integreren" &gt; kopieer <b>Geheim adres in iCal-indeling</b>.</p>
-    <div class="usearch"><input type="password" id="gcalUrl" autocomplete="off" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"><button id="gcalSave" class="primary">Koppelen</button><button id="gcalOff" class="danger">Ontkoppelen</button></div>
-    <p id="gcalInfo" class="hint"></p>
-  </div>
- </section>
-
- <section id="tab-comm" hidden>
-  <h2>Spraak &amp; berichten</h2>
-  <div class="card set">
-    <span>Spraakbediening</span>
-    <div>
-      <label class="toggle"><input type="checkbox" id="sVoice"> Microfoonknop bovenin: tik en zeg bijvoorbeeld "wat doen we nu?" of "zet de radio aan"</label>
-      <p class="hint">Werkt zonder internet, met de Nederlandse spraakherkenning van Windows. Nodig: een microfoon, en in Windows bij Tijd en taal &gt; Taal de taal Nederlands met spraak. Ook: Privacy &gt; Microfoon &gt; bureaublad-apps toestaan.<br>
-      Zinnen: zet de radio aan/uit · volgende zender · wat doen we nu · wat doen we straks · wat eten we vandaag · hoe laat is het · welke dag is het · spelletjes · presentaties · terug.</p>
-    </div>
-    <span>Praatkaart</span>
-    <div>
-      <label class="toggle"><input type="checkbox" id="sTalkTile"> Tegel "Praatkaart" op het startscherm: grote plaatjes zoals "Ik wil drinken" en "Ik heb pijn"</label>
-      <label class="toggle"><input type="checkbox" id="sTalkAlert"> Bij pijn, niet goed voelen, wc, "kun je even komen" en help: melding hieronder bij het berichtenbord</label>
-    </div>
-  </div>
-  <div class="card">
-    <h3>Berichtenbord</h3>
-    <p class="hint">Stuur een kort bericht naar het scherm. Het blijft groot in beeld tot iemand op "Gelezen" tikt; hieronder zie je wanneer. Meldingen van de praatkaart staan hier ook (🔔). Deze pagina kijkt elke 15 tellen of er iets nieuws is.</p>
-    <div class="usearch"><input type="text" id="boardFrom" maxlength="40" placeholder="Van (je naam)" style="max-width:200px"><input type="text" id="boardText" maxlength="300" placeholder="Bijvoorbeeld: Om 15:00 komt je zus op bezoek!"><button id="boardSend" class="primary">Versturen</button></div>
-    <div id="boardList"></div>
-    <p><button id="boardClear">Lijst leegmaken</button></p>
-  </div>
- </section>
-
- <section id="tab-info" hidden>
-  <h2>Nieuws, weer &amp; kalender</h2>
-  <div class="card set">
-    <span>Nieuws</span>
-    <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm (wisselt met de mededelingen)</label>
-
-    <span>Weer</span>
-    <label class="toggle"><input type="checkbox" id="sWeatherTile"> Tegel "Weer" op het startscherm (vandaag en de komende dagen)</label>
-
-    <span>Feestdagen</span>
-    <label class="toggle"><input type="checkbox" id="sHolidays"> Nederlandse feestdagen vanzelf tonen (Pasen, Koningsdag, Sinterklaas, Kerst en meer)</label>
-  </div>
-  <div class="card set">
-    <span>Onderweg</span>
-    <label class="toggle"><input type="checkbox" id="sTravelTile"> Tegel "Onderweg" op het startscherm: vertrektijden dichtbij en verkeersinformatie</label>
     <label>Bus, tram, metro</label>
     <div>
       <p class="hint">Gekozen halte: <b id="ovStopShow">geen</b></p>
@@ -402,9 +447,7 @@ progress{width:100%;height:16px}
     </div>
     <label>Trein (NS)</label>
     <div>
-      <p class="hint">Gekozen station: <b id="nsShow">geen</b>. Hiervoor is een gratis NS-sleutel nodig: maak een account op apiportal.ns.nl, abonneer op "Ns-App" en plak de <b>Primary key</b>.</p>
-      <div class="usearch"><input type="text" id="nsKey" autocomplete="off" placeholder="NS-sleutel"><button id="nsKeySave">Sleutel opslaan</button></div>
-      <p id="nsKeyInfo" class="hint"></p>
+      <p class="hint">Gekozen station: <b id="nsShow">geen</b>. Hiervoor is een gratis NS-sleutel nodig: <a href="#" data-go="keys">in te vullen bij Koppelingen</a>. <span id="nsKeyShort"></span></p>
       <div class="usearch"><input type="search" id="nsQuery" placeholder="Zoek station, bijv. Amersfoort"><button id="nsGo">Zoeken</button></div>
       <div id="nsResults" class="pickres"></div>
     </div>
@@ -416,8 +459,9 @@ progress{width:100%;height:16px}
   </div>
  </section>
 
+ <!-- ===================== Uiterlijk & hulp ===================== -->
  <section id="tab-look" hidden>
-  <h2>Uiterlijk</h2>
+  <h2>Thema &amp; achtergrond</h2>
   <div class="card set">
     <label for="sTheme">Thema</label>
     <div>
@@ -431,7 +475,7 @@ progress{width:100%;height:16px}
       <select id="sBgType"><option value="daypart">Wisselt met het dagdeel</option><option value="color">Eén kleur</option><option value="photo">Eigen foto</option><option value="daily">Foto van de dag (Unsplash, elke dag een nieuwe)</option></select>
       <div id="bgDailyRow" style="margin-top:8px">
         <label>Onderwerp <input type="text" id="sBgTopic" maxlength="60" placeholder="bijvoorbeeld natuur, bloemen, zee, bergen"></label>
-        <p class="hint">Elke dag haalt de kiosk zelf een nieuwe foto bij dit onderwerp. Hiervoor is een gratis Unsplash-sleutel nodig (kies even "Eigen foto" om de sleutel in te vullen). <span id="dailyInfo"></span></p>
+        <p class="hint">Elke dag haalt de kiosk zelf een nieuwe foto bij dit onderwerp. Nodig: een gratis Unsplash-sleutel, <a href="#" data-go="keys">in te vullen bij Koppelingen</a>. <span id="dailyInfo"></span></p>
         <button id="dailyNow">Nu een nieuwe foto</button>
       </div>
       <div id="bgColorRow" class="when" style="margin-top:8px"><label>Kleur <input type="color" id="sBgColor" style="width:64px;height:40px;padding:2px"></label></div>
@@ -449,54 +493,53 @@ progress{width:100%;height:16px}
           <p><button id="uMore" hidden>Meer foto's</button></p>
           <label for="uLink">Of plak de link van een Unsplash-foto (werkt ook zonder sleutel)</label>
           <div class="usearch"><input type="text" id="uLink" placeholder="https://unsplash.com/photos/..."><button id="uUse">Gebruiken</button></div>
-          <details id="uKeyBox"><summary>Unsplash-sleutel (nodig om te zoeken)</summary>
-            <p class="hint">Gratis: maak een account op unsplash.com/developers, kies "New Application" en plak hier de <b>Access Key</b>. De sleutel blijft op de kiosk.</p>
-            <div class="usearch"><input type="text" id="uKey" autocomplete="off" placeholder="Access Key"><button id="uKeySave">Opslaan</button></div>
-            <p id="uKeyInfo" class="hint"></p>
-          </details>
+          <p class="hint">Zoeken werkt met een gratis Unsplash-sleutel: <a href="#" data-go="keys">in te vullen bij Koppelingen</a>.</p>
         </div>
       </div>
     </div>
-    <label for="sScale">Tekstgrootte</label>
-    <select id="sScale"><option value="1">Normaal</option><option value="1.2">Groot</option><option value="1.4">Extra groot</option></select>
-    <span>Hoog contrast</span>
-    <label class="toggle"><input type="checkbox" id="sContrast"> Zwarte achtergrond, witte en gele tekst (voor slechtzienden)</label>
-
-    <span>Grote knoppen</span>
-    <label class="toggle"><input type="checkbox" id="sBigButtons"> Extra grote tegels en knoppen (makkelijker raken)</label>
-
     <span>Seizoen</span>
     <label class="toggle"><input type="checkbox" id="sSeasonDecor"> Versiering bij het seizoen en de feestdagen (Sinterklaas, Kerst, lente, zomer, herfst)</label>
   </div>
  </section>
 
- <section id="tab-home" hidden>
-  <h2>Startscherm</h2>
-  <p class="hint">Welke tegels en onderdelen op het startscherm staan. Spelletjes, weer, ontspanning, praatkaart en onderweg zet je aan bij hun eigen onderdeel. Elke kiosk heeft eigen instellingen: kies bovenin welke kiosk je beheert, dan kan elk scherm andere inhoud hebben.</p>
+ <section id="tab-read" hidden>
+  <h2>Leesbaarheid</h2>
   <div class="card set">
-    <span>Tegels</span>
+    <label for="sScale">Tekstgrootte</label>
+    <select id="sScale"><option value="1">Normaal</option><option value="1.2">Groot</option><option value="1.4">Extra groot</option></select>
+    <span>Hoog contrast</span>
+    <label class="toggle"><input type="checkbox" id="sContrast"> Zwarte achtergrond, witte en gele tekst (voor slechtzienden)</label>
+    <span>Grote knoppen</span>
+    <label class="toggle"><input type="checkbox" id="sBigButtons"> Extra grote tegels en knoppen (makkelijker raken)</label>
+  </div>
+ </section>
+
+ <section id="tab-speech" hidden>
+  <h2>Spraak &amp; voorlezen</h2>
+  <div class="card set">
+    <span>Voorlezen bij tikken</span>
     <div>
-      <label class="toggle"><input type="checkbox" id="sTilePres"> Presentaties</label>
-      <label class="toggle"><input type="checkbox" id="sTileStream"> Kijk &amp; luister</label>
-      <label class="toggle"><input type="checkbox" id="sTileLinks"> Snelkoppelingen</label>
+      <label class="toggle"><input type="checkbox" id="sReadAloud"> Tik op een activiteit, "Nu", het eten, het nieuws of een bericht: de kiosk leest het voor</label>
+      <p class="hint">Ook de quiz leest de vragen voor. Gebruikt de Nederlandse stem van Windows.</p>
     </div>
-
-    <span>Foto's op de tegels</span>
+    <span>Activiteit aankondigen</span>
     <div>
-      <label class="toggle"><input type="checkbox" id="sTilePhotos"> Foto in plaats van icoon (Unsplash)</label>
-      <p class="hint">De kiosk zoekt zelf bij elke tegel een passende foto (muziek, spelletjes, natuur, bus...). Elke week komen er nieuwe foto's. Hiervoor is een gratis Unsplash-sleutel nodig: vul die in bij Uiterlijk › Achtergrond › Eigen foto. Bij hoog contrast blijven de iconen staan. <span id="tilePhotoInfo"></span></p>
-      <button id="tilePhotoNow">Nu nieuwe foto's</button>
-      <p id="tilePhotoCredits" class="hint"></p>
+      <label class="toggle"><input type="checkbox" id="sSpeak"> Activiteit hardop zeggen als hij begint</label>
+      <label class="toggle"><input type="checkbox" id="sChime"> Eerst een geluidje</label>
     </div>
-
-    <label for="sClock">Klok</label>
-    <select id="sClock"><option value="digitaal">Cijfers (09:30)</option><option value="analoog">Wijzerklok (groot, met wijzers)</option></select>
-
-    <span>Dag en seizoen</span>
-    <label class="toggle"><input type="checkbox" id="sDayBig"> Dag, datum en seizoen groot bovenaan ("Vrijdag 27 november · herfst")</label>
-
-    <span>Verjaardagen</span>
-    <label class="toggle"><input type="checkbox" id="sParty"> Feestbalk met confetti op een verjaardag of feestdag</label>
+    <label for="sRemind">Herinnering vooraf</label>
+    <div>
+      <select id="sRemind"><option value="0">Uit</option><option value="5">5 minuten van tevoren</option><option value="10">10 minuten van tevoren</option><option value="15">15 minuten van tevoren</option></select>
+      <label class="toggle" style="margin-top:8px"><input type="checkbox" id="sRemindSound"> Met een geluidje</label>
+      <p class="hint">Een grote melding op het scherm: "Over 5 minuten: Lunch". Tik om hem weg te halen.</p>
+    </div>
+    <span>Spraakbediening</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sVoice"> Microfoonknop bovenin: tik en zeg bijvoorbeeld "wat doen we nu?" of "zet de radio aan"</label>
+      <details class="more"><summary>Wat is nodig, en welke zinnen werken?</summary>
+      <p class="hint">Werkt zonder internet, met de Nederlandse spraakherkenning van Windows. Nodig: een microfoon. In Windows: Tijd en taal › Taal › Nederlands met spraak, en Privacy › Microfoon › bureaublad-apps toestaan.<br>
+      Zinnen: zet de radio aan/uit · volgende zender · wat doen we nu · wat doen we straks · wat eten we vandaag · hoe laat is het · welke dag is het · spelletjes · presentaties · terug.</p></details>
+    </div>
   </div>
  </section>
 
@@ -513,7 +556,7 @@ progress{width:100%;height:16px}
       <select id="sSaverPres"></select>
       <p class="hint">Na zoveel minuten zonder aanraken start de presentatie. Aanraken = terug naar het startscherm.</p>
       <label class="toggle" style="margin-top:8px"><input type="checkbox" id="sSaverFade"> Als fotoalbum: foto's vloeien rustig in elkaar over en zoomen langzaam in</label>
-      <p class="hint">Tip: maak bij Media &gt; Presentaties een presentatie "Foto-album" met eigen foto's en kies die hierboven.</p>
+      <p class="hint">Tip: maak bij <a href="#" data-go="pres">Presentaties</a> een presentatie "Foto-album" met eigen foto's en kies die hierboven.</p>
       <label for="sRadioSaver" style="margin-top:8px">Als de radio speelt</label>
       <select id="sRadioSaver">
         <option value="0">Geen screensaver</option><option value="1">Zender zweeft over het scherm na 1 minuut</option><option value="2">Na 2 minuten</option>
@@ -534,40 +577,93 @@ progress{width:100%;height:16px}
   </div>
  </section>
 
- <section id="tab-system" hidden>
-  <h2>Systeem</h2>
-  <div class="card set">
-    <label for="sName">Naam van deze kiosk</label>
-    <input type="text" id="sName" maxlength="40" placeholder="Bijvoorbeeld: Woonkamer">
+ <!-- ===================== Beheer ===================== -->
+ <section id="tab-kiosks" hidden>
+  <h2>Status van de kiosken</h2>
+  <p class="hint">Staat elke kiosk aan, en welke versie draait er?</p>
+  <div class="card" id="statusList"></div>
+  <button id="statusRefresh">Opnieuw kijken</button>
 
-    <span>Vastlopen</span>
-    <label class="toggle"><input type="checkbox" id="sWatchdog"> PP Kiosk vanzelf opnieuw starten als hij vastloopt of afsluit</label>
-
-    <span>Zonder internet</span>
-    <div>
-      <label class="toggle"><input type="checkbox" id="sOffline"> Offline-modus: niets van internet ophalen (geen nieuws, weer, updates of online radio)</label>
-      <p class="hint">Agenda, eten, presentaties, spelletjes en eigen foto's werken gewoon. Valt internet even weg, dan laat de kiosk het laatste nieuws en weer zien dat hij nog had.</p>
-    </div>
-  </div>
- </section>
-
-
- <section id="tab-live" hidden>
   <h2>Live: zo ziet de kiosk er nu uit</h2>
   <div class="card">
     <img id="liveImg" alt="Kioskscherm" style="width:100%;display:block;border-radius:8px;background:#222;aspect-ratio:16/9">
     <p class="hint" id="liveInfo">Laden…</p>
   </div>
+
+  <h2>Andere kiosken</h2>
+  <p class="hint">Zet hier de andere kiosken (adres en code staan op hun scherm: klok 1,5 seconde vasthouden). Kies daarna bovenin welke kiosk je beheert.</p>
+  <div class="card"><div id="kiosks"></div><button id="addKiosk">+ Kiosk toevoegen</button></div>
+  <h2>Kopiëren naar andere kiosken</h2>
+  <div class="card">
+    <p class="hint">Neemt de dagplanning, mededelingen, het menu en verjaardagen van de kiosk die je nu beheert over naar alle andere kiosken in de lijst.</p>
+    <button id="copyAll">Kopieer naar alle andere kiosken</button>
+    <p id="copyStatus" class="hint"></p>
+  </div>
  </section>
 
- <section id="tab-stats" hidden>
-  <h2>Gebruik van deze kiosk</h2>
-  <p class="hint" id="statsSince"></p>
-  <div id="statsLists"></div>
-  <button id="statsReset">Teller op nul zetten</button>
+ <section id="tab-keys" hidden>
+  <h2>Koppelingen</h2>
+  <p class="hint">Hier staan alle diensten van buiten die de kiosk gebruikt. Wat je invult blijft op de kiosk.</p>
+
+  <div class="card" id="uKeyBox">
+    <h3>📷 Unsplash: foto's <span class="kstate" id="uKeyState"></span></h3>
+    <p class="hint">Voor foto's op de tegels, de foto van de dag en zoeken naar een achtergrond. Gratis.</p>
+    <ol class="steps">
+      <li>Ga naar <a href="https://unsplash.com/developers" target="_blank" rel="noopener">unsplash.com/developers</a> en maak een gratis account.</li>
+      <li>Klik op <b>New Application</b>, vink de voorwaarden aan en geef een naam, bijvoorbeeld "PP Kiosk".</li>
+      <li>Kopieer de code bij <b>Access Key</b> en plak hem hieronder.</li>
+    </ol>
+    <div class="usearch"><input type="text" id="uKey" autocomplete="off" placeholder="Plak hier de code (Access Key)"><button id="uKeySave" class="primary">Opslaan</button></div>
+    <p id="uKeyInfo" class="hint"></p>
+  </div>
+
+  <div class="card">
+    <h3>📅 Google Agenda <span class="kstate" id="gcalState"></span></h3>
+    <p class="hint">Afspraken uit Google Agenda komen vanzelf in de dagplanning, met een 📅. Ze worden elk kwartier opgehaald en blijven zichtbaar als het internet even weg is. Afspraken voor de hele dag komen bij de mededelingen. Andere agenda's met een agendalink (iCal) werken ook.</p>
+    <ol class="steps">
+      <li>Open Google Agenda op een computer en klik op het tandwiel › <b>Instellingen</b>.</li>
+      <li>Kies links de agenda en klik op <b>Agenda integreren</b>.</li>
+      <li>Kopieer <b>Geheim adres in iCal-indeling</b> en plak het hieronder.</li>
+    </ol>
+    <div class="usearch"><input type="password" id="gcalUrl" autocomplete="off" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"><button id="gcalSave" class="primary">Koppelen</button><button id="gcalOff" class="danger">Ontkoppelen</button></div>
+    <p id="gcalInfo" class="hint"></p>
+  </div>
+
+  <div class="card">
+    <h3>🚆 NS: vertrektijden treinen <span class="kstate" id="nsState"></span></h3>
+    <p class="hint">Voor de treintijden op de tegel Onderweg. Gratis. Bus, tram en metro werken zonder sleutel.</p>
+    <ol class="steps">
+      <li>Ga naar <a href="https://apiportal.ns.nl" target="_blank" rel="noopener">apiportal.ns.nl</a> en maak een gratis account.</li>
+      <li>Kies bij <b>Products</b> het product <b>Ns-App</b> en klik op <b>Subscribe</b>.</li>
+      <li>Kopieer bij je profiel de <b>Primary key</b> en plak hem hieronder.</li>
+    </ol>
+    <div class="usearch"><input type="text" id="nsKey" autocomplete="off" placeholder="Plak hier de code (Primary key)"><button id="nsKeySave" class="primary">Opslaan</button></div>
+    <p id="nsKeyInfo" class="hint"></p>
+    <p class="hint">Station kiezen: <a href="#" data-go="travel">Inhoud › Onderweg</a>.</p>
+  </div>
  </section>
 
- <section id="tab-backup" hidden>
+ <section id="tab-access" hidden>
+  <h2>Beheerpagina op afstand</h2>
+  <div class="card">
+    <h3>Adres van deze kiosk</h3>
+    <p id="accAddr" class="hint"></p>
+    <details class="more"><summary>Zorg dat dit adres hetzelfde blijft</summary>
+    <p class="hint">Geef deze pc een vast IP-adres. Dat kan in de router (zoek naar "DHCP-reservering" of "vast IP-adres") of in Windows: Instellingen › Netwerk en internet › je verbinding › IP-toewijzing › Handmatig.</p></details>
+  </div>
+  <div class="card">
+    <h3>Vaste inlognaam en wachtwoord</h3>
+    <p class="hint">Hiermee log je in op de beheerpagina vanaf elke pc, tablet of telefoon op hetzelfde netwerk, zonder de code van het scherm. De code van het scherm blijft ook werken. Blijft 12 uur ingelogd.</p>
+    <p id="accState" class="hint"></p>
+    <label for="aUser">Inlognaam</label>
+    <input id="aUser" autocomplete="off" autocapitalize="off" maxlength="40">
+    <label for="aPass">Nieuw wachtwoord (minstens 8 tekens)</label>
+    <input id="aPass" type="password" autocomplete="new-password" maxlength="128">
+    <label for="aPass2">Wachtwoord nog een keer</label>
+    <input id="aPass2" type="password" autocomplete="new-password" maxlength="128">
+    <p><button class="primary" id="accSave">Opslaan</button> <button id="accClear">Vaste inlog uitzetten</button></p>
+    <p id="accInfo" class="hint"></p>
+  </div>
   <h2>Back-up en herstel</h2>
   <div class="card">
     <h3>Back-up maken</h3>
@@ -583,45 +679,27 @@ progress{width:100%;height:16px}
   </div>
  </section>
 
- <section id="tab-access" hidden>
-  <h2>Beheerpagina op afstand</h2>
-  <div class="card">
-    <h3>Adres van deze kiosk</h3>
-    <p id="accAddr" class="hint"></p>
-    <p class="hint">Geef deze pc een vast IP-adres, dan blijft dit adres altijd hetzelfde. Dat kan in de router (zoek naar "DHCP-reservering" of "vast IP-adres") of in Windows: Instellingen &gt; Netwerk en internet &gt; je verbinding &gt; IP-toewijzing &gt; Handmatig.</p>
-  </div>
-  <div class="card">
-    <h3>Vaste inlognaam en wachtwoord</h3>
-    <p class="hint">Hiermee log je in op de beheerpagina vanaf elke pc, tablet of telefoon op hetzelfde netwerk, zonder de code van het scherm. De code van het scherm blijft ook werken. Blijft 12 uur ingelogd.</p>
-    <p id="accState" class="hint"></p>
-    <label for="aUser">Inlognaam</label>
-    <input id="aUser" autocomplete="off" autocapitalize="off" maxlength="40">
-    <label for="aPass">Nieuw wachtwoord (minstens 8 tekens)</label>
-    <input id="aPass" type="password" autocomplete="new-password" maxlength="128">
-    <label for="aPass2">Wachtwoord nog een keer</label>
-    <input id="aPass2" type="password" autocomplete="new-password" maxlength="128">
-    <p><button class="primary" id="accSave">Opslaan</button> <button id="accClear">Vaste inlog uitzetten</button></p>
-    <p id="accInfo" class="hint"></p>
-  </div>
- </section>
+ <section id="tab-system" hidden>
+  <h2>Systeem</h2>
+  <div class="card set">
+    <label for="sName">Naam van deze kiosk</label>
+    <input type="text" id="sName" maxlength="40" placeholder="Bijvoorbeeld: Woonkamer">
 
- <section id="tab-status" hidden>
-  <h2>Status van de kiosken</h2>
-  <p class="hint">Staat elke kiosk aan, en welke versie draait er? De lijst met kiosken stel je in bij Kiosken.</p>
-  <div class="card" id="statusList"></div>
-  <button id="statusRefresh">Opnieuw kijken</button>
- </section>
+    <span>Vastlopen</span>
+    <label class="toggle"><input type="checkbox" id="sWatchdog"> PP Kiosk vanzelf opnieuw starten als hij vastloopt of afsluit</label>
 
- <section id="tab-kiosks" hidden>
-  <h2>Meerdere kiosken</h2>
-  <p class="hint">Zet hier de andere kiosken (adres en code staan op hun scherm: klok 1,5 seconde vasthouden). Kies daarna bovenin welke kiosk je beheert.</p>
-  <div class="card"><div id="kiosks"></div><button id="addKiosk">+ Kiosk toevoegen</button></div>
-  <h2>Kopiëren naar andere kiosken</h2>
-  <div class="card">
-    <p class="hint">Neemt de dagplanning, mededelingen, het menu en verjaardagen van de kiosk die je nu beheert over naar alle andere kiosken in de lijst.</p>
-    <button id="copyAll">Kopieer naar alle andere kiosken</button>
-    <p id="copyStatus" class="hint"></p>
+    <span>Zonder internet</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sOffline"> Offline-modus: niets van internet ophalen (geen nieuws, weer, updates of online radio)</label>
+      <p class="hint">Agenda, eten, presentaties, spelletjes en eigen foto's werken gewoon. Valt internet even weg, dan laat de kiosk het laatste nieuws en weer zien dat hij nog had.</p>
+    </div>
   </div>
+  <p><button id="wizardAgain">Welkomstwizard opnieuw doen</button></p>
+
+  <h2>Gebruik van deze kiosk</h2>
+  <p class="hint" id="statsSince"></p>
+  <div id="statsLists"></div>
+  <button id="statsReset">Teller op nul zetten</button>
  </section>
 </main>
 
@@ -629,6 +707,33 @@ progress{width:100%;height:16px}
   <span id="status"></span>
   <button class="primary" id="save">Opslaan</button>
 </div>
+
+<dialog id="wizard">
+  <div class="wstep" data-w="1">
+    <h2>Welkom bij PP Kiosk 👋</h2>
+    <p>In drie korte stappen staat de kiosk klaar. Je kunt alles later nog aanpassen.</p>
+    <label for="wName">Hoe heet deze kiosk? (bijvoorbeeld de ruimte waar hij staat)</label>
+    <input type="text" id="wName" maxlength="40" placeholder="Bijvoorbeeld: Woonkamer">
+  </div>
+  <div class="wstep" data-w="2" hidden>
+    <h2>Kies een stijl</h2>
+    <div class="wthemes" id="wThemes">
+      <button data-theme="standaard" class="on"><span class="sw sw1"></span><b>Vrolijk</b><span class="hint">felle kleuren, ronde vormen</span></button>
+      <button data-theme="volwassen"><span class="sw sw2"></span><b>Volwassen</b><span class="hint">rustige kleuren, strak</span></button>
+      <button data-theme="glas"><span class="sw sw3"></span><b>Glas</b><span class="hint">donker, doorschijnend</span></button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="wBig"> Grote tekst en grote knoppen</label>
+  </div>
+  <div class="wstep" data-w="3" hidden>
+    <h2>Eerste activiteit</h2>
+    <p class="hint">Bijvoorbeeld koffie om 10:00. Staat dan elke dag in de dagplanning. Leeg laten mag.</p>
+    <div class="fields" style="grid-template-columns:120px 1fr">
+      <div><label for="wStart">Hoe laat</label><input type="time" id="wStart" value="10:00"></div>
+      <div><label for="wTitle">Wat</label><input type="text" id="wTitle" maxlength="80" placeholder="Koffie drinken"></div>
+    </div>
+  </div>
+  <p class="wnav"><button id="wSkip">Overslaan</button> <span class="wdots" id="wDots"></span> <button id="wBack">Terug</button> <button id="wNext" class="primary">Volgende</button></p>
+</dialog>
 
 <dialog id="pickDlg">
   <h3>Kies een pictogram</h3>
@@ -702,11 +807,12 @@ async function start(){
     $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false; $('tabs').hidden = false; $('cats').hidden = false;
     if (!base) { ownCode = code; await loadKiosks(); }
     links = null; media = null;
+    $('topbar').hidden = false;
     render(); renderFood(); renderScreen(); loadPictos(); loadWeek();
-    showTab(tab);
+    clearDirty(); showTab(tab); showWho(); maybeWizard();
   } catch (e) {
     if (base) { alert(e.message); switchTarget(''); return; }
-    $('login').hidden = false; $('app').hidden = true; $('bar').hidden = true; $('tabs').hidden = true; $('cats').hidden = true;
+    $('login').hidden = false; $('app').hidden = true; $('bar').hidden = true; $('tabs').hidden = true; $('cats').hidden = true; $('topbar').hidden = true;
     $('loginErr').textContent = code ? e.message : '';
   }
 }
@@ -740,7 +846,21 @@ function render(){
     </div>`).join('');
 }
 
-function changed(){ dirty = true; $('status').textContent = 'Niet opgeslagen'; $('status').className = ''; }
+// Wat is er nog niet opgeslagen: 'data' (agenda en instellingen), 'links', 'media' of 'kiosks'.
+// Opslaan bewaart alles in één keer; het tabblad met een wijziging krijgt een stip.
+const dirtyParts = new Set(), dirtyTabs = new Set();
+function changed(part = 'data'){
+  dirty = true; dirtyParts.add(part); dirtyTabs.add(tab);
+  $('status').textContent = '● Niet opgeslagen'; $('status').className = 'unsaved';
+  $('bar').classList.add('unsaved'); $('bar').hidden = false;
+  markDirty();
+}
+function markDirty(){
+  const cats = new Set();
+  for (const b of $('tabs').querySelectorAll('button')) { const d = dirtyTabs.has(b.dataset.tab); b.classList.toggle('dirty', d); if (d) cats.add(b.dataset.cat); }
+  for (const b of $('cats').querySelectorAll('button')) b.classList.toggle('dirty', cats.has(b.dataset.cat));
+}
+function clearDirty(){ dirty = false; dirtyParts.clear(); dirtyTabs.clear(); $('bar').classList.remove('unsaved'); markDirty(); }
 
 $('items').addEventListener('input', e => {
   const row = e.target.closest('[data-i]'); if (!row) return;
@@ -923,7 +1043,7 @@ async function renderScreen(){
     if (el.type === 'checkbox') el.checked = !!s[k];
     else el.value = String(s[k] ?? '');
   }
-  renderLook(); showGlass(); showTileCredits(); $('nightDimVal').textContent = $('sNightDim').value + '%';
+  renderLook(); showGlass(); showTileCredits(); renderTileOrder(); $('nightDimVal').textContent = $('sNightDim').value + '%';
   $('sScale').value = [1, 1.2, 1.4].reduce((a, b) => Math.abs(b - s.textScale) < Math.abs(a - s.textScale) ? b : a, 1);
   showName();
 }
@@ -999,7 +1119,7 @@ function renderRelax(){
 $('relaxList').addEventListener('input', e => { const r = e.target.closest('[data-r]'); const k = e.target.dataset.k; if (r && k) { data.relax[r.dataset.r][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; changed(); } });
 $('relaxList').addEventListener('click', e => { const b = e.target.closest('button[data-act=del]'); if (!b) return; data.relax.splice(+b.closest('[data-r]').dataset.r, 1); changed(); renderRelax(); });
 $('addRelax').onclick = () => { data.relax.push({group: 'zingen', icon: '🎵', title: '', url: '', kids: false}); changed(); renderRelax(); };
-$('resetRelax').onclick = () => { if (!confirm('De standaardlinks terugzetten? Eigen links blijven staan.')) return; delete data.relax; api('PUT', {...data, relax: undefined}).then(() => api('GET')).then(j => { data = j; renderRelax(); dirty = false; $('status').textContent = 'Opgeslagen'; }).catch(e => alert(e.message)); };
+$('resetRelax').onclick = () => { if (!confirm('De standaardlinks terugzetten? Eigen links blijven staan.')) return; delete data.relax; api('PUT', {...data, relax: undefined}).then(() => api('GET')).then(j => { data = j; renderRelax(); clearDirty(); $('status').textContent = '✓ Opgeslagen'; }).catch(e => alert(e.message)); };
 function showGlass(){
   $('glassRow').hidden = $('sTheme').value !== 'glas';
   $('glassVal').textContent = $('sGlass').value + '%';
@@ -1020,7 +1140,7 @@ async function uSearch(more){
     $('uMore').hidden = j.results.length < 24;
   } catch (e) {
     $('uInfo').textContent = e.message;
-    if (/sleutel/i.test(e.message)) $('uKeyBox').open = true;
+    if (/sleutel/i.test(e.message)) $('uInfo').innerHTML = esc(e.message) + ' <a href="#" data-go="keys">Sleutel invullen bij Koppelingen</a>';
   }
 }
 async function uUse(id){
@@ -1039,11 +1159,11 @@ $('uChips').addEventListener('click', e => { const b = e.target.closest('button[
 $('uGrid').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) uUse(b.dataset.id); });
 $('uUse').onclick = () => { const v = $('uLink').value.trim(); if (v) uUse(v); };
 $('uKeySave').onclick = async () => {
-  try { await api('PUT', {key: $('uKey').value.trim()}, '/api/unsplash/key'); $('uKey').value = ''; $('uKeyInfo').textContent = 'Opgeslagen. Je kunt nu zoeken.'; }
+  try { await api('PUT', {key: $('uKey').value.trim()}, '/api/unsplash/key'); $('uKey').value = ''; $('uKeyInfo').textContent = 'Opgeslagen. Foto\'s zoeken en foto\'s op de tegels werken nu.'; uKeyState(); }
   catch (e) { $('uKeyInfo').textContent = e.message; }
 };
 async function uKeyState(){
-  try { const j = await api('GET', null, '/api/unsplash/key'); $('uKeyInfo').textContent = j.set ? 'Er is een sleutel ingesteld.' : 'Nog geen sleutel: zoeken werkt pas met een sleutel.'; $('uKeyBox').open = !j.set; } catch (e) {}
+  try { const j = await api('GET', null, '/api/unsplash/key'); $('uKeyInfo').textContent = j.set ? 'Er is een sleutel ingesteld. Een nieuwe plakken vervangt hem.' : ''; keyPill('uKeyState', j.set, j.set ? '✓ ingesteld' : 'niet ingesteld'); } catch (e) {}
 }
 
 function showBg(){
@@ -1151,7 +1271,7 @@ $('restoreFile').addEventListener('change', async () => {
 // ---------- Live ----------
 let liveTimer = null, liveUrl = '';
 async function liveShot(){
-  if (tab !== 'live' || document.hidden) return;
+  if (tab !== 'kiosks' || document.hidden) return;
   try {
     const r = await fetch(base + '/api/screen?t=' + Date.now(), {headers: {'X-Code': code}});
     if (!r.ok) throw new Error(r.status === 503 ? 'Scherm nog niet klaar' : 'Kon het scherm niet ophalen');
@@ -1164,35 +1284,44 @@ async function liveShot(){
 function showName(){
   const n = data.settings && data.settings.name;
   $('title').textContent = 'PP Kiosk beheer' + (n ? ' · ' + n : '');
+  showWho();
 }
 
 // ---------- Opslaan ----------
 $('save').onclick = async () => {
+  $('save').disabled = true; $('status').textContent = 'Opslaan…'; $('status').className = '';
   try {
-    if (tab === 'links') {
+    if (dirtyParts.has('links') && links) {
       await api('PUT', {items: links}, '/api/shortcuts');
       links = (await api('GET', null, '/api/shortcuts')).items; renderLinks();
-    } else if (tab === 'media') {
+    }
+    if (dirtyParts.has('media') && media) {
       await api('PUT', media, '/api/media');
       media = await api('GET', null, '/api/media'); renderMedia();
-    } else if (tab === 'kiosks') {
+    }
+    if (dirtyParts.has('kiosks')) {
       await api('PUT', {items: kiosks}, '/api/kiosks');
       await loadKiosks();
-    } else {
+    }
+    if (dirtyParts.has('data') || !dirtyParts.size) {
       data.messages = $('messages').value.split('\n').map(s => s.trim()).filter(Boolean);
       await api('PUT', data);
       data = await api('GET'); render(); renderFood(); renderScreen(); loadWeek();
     }
-    dirty = false; $('status').textContent = 'Opgeslagen, staat op het scherm'; $('status').className = '';
+    clearDirty(); $('status').textContent = '✓ Opgeslagen, staat op het scherm'; $('status').className = 'ok';
+    $('bar').hidden = NO_BAR.includes(tab);
   } catch (e) { $('status').textContent = e.message; $('status').className = 'err'; }
+  $('save').disabled = false;
 };
 
-// ---------- Tabbladen: eerst een onderdeel (bovenste rij), dan het tabblad ----------
-const OWN_SAVE = ['links', 'media', 'kiosks'];                 // tabbladen met een eigen opslag
-const NO_BAR = ['pres', 'live', 'stats', 'backup', 'access', 'status', 'gcal'];
-function catOf(t){ const b = $('tabs').querySelector(`button[data-tab="${t}"]`); return b ? b.dataset.cat : 'dag'; }
+// ---------- Tabbladen: eerst een categorie (bovenste rij), dan het tabblad ----------
+const NO_BAR = ['pres', 'access', 'keys', 'kiosks', 'board'];   // tabbladen zonder Opslaan-knop (balk komt pas bij een wijziging)
+const SIMPLE_CAT = 'vandaag';                                     // Eenvoudig: alleen dagplanning, eten en berichten
+let simple = false;
+function catOf(t){ const b = $('tabs').querySelector(`button[data-tab="${t}"]`); return b ? b.dataset.cat : 'vandaag'; }
 function showTab(t){
   if (!$('tab-' + t)) t = 'agenda';
+  if (simple && catOf(t) !== SIMPLE_CAT) t = 'agenda';
   tab = t;
   const cat = catOf(t);
   try { localStorage.setItem('pptab', t); } catch (e) {}
@@ -1200,34 +1329,23 @@ function showTab(t){
   for (const b of $('tabs').querySelectorAll('button')) { b.hidden = b.dataset.cat !== cat; b.classList.toggle('on', b.dataset.tab === t); }
   $('tabs').classList.toggle('single', $('tabs').querySelectorAll(`button[data-cat="${cat}"]`).length < 2);
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'tab-' + t;
-  for (const b of document.querySelectorAll('#cats button.on, #tabs button.on')) { const n = b.parentElement; n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
-  $('bar').hidden = NO_BAR.includes(t);
-  if (t === 'stats') loadStats();
+  for (const b of document.querySelectorAll('#cats button.on, #tabs button.on')) { const n = b.parentElement; if (n.scrollWidth > n.clientWidth) n.scrollLeft = b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; }
+  $('bar').hidden = NO_BAR.includes(t) && !dirty;
+  if (t === 'system') loadStats();
   if (t === 'access') loadAccess();
-  if (t === 'status') loadStatus();
-  if (t === 'gcal') loadGcal();
-  if (t === 'info') loadTravel();
+  if (t === 'keys') loadKeys();
+  if (t === 'travel') loadTravel();
   clearInterval(boardTimer); boardTimer = null;
-  if (t === 'comm') { loadBoard(); boardTimer = setInterval(loadBoard, 15000); }
+  if (t === 'board') { loadBoard(); boardTimer = setInterval(loadBoard, 15000); }
   clearInterval(liveTimer); liveTimer = null;
-  if (t === 'live') { liveShot(); liveTimer = setInterval(liveShot, 3000); }
+  if (t === 'kiosks') { renderKiosks(); loadStatus(); liveShot(); liveTimer = setInterval(liveShot, 3000); }
   if (t === 'pres') loadPres();
-  if (t === 'links' && !links) api('GET', null, '/api/shortcuts').then(j => { links = j.items; renderLinks(); }).catch(e => alert(e.message));
   if (t === 'media' && !media) api('GET', null, '/api/media').then(j => { media = j; renderMedia(); }).catch(e => alert(e.message));
-  if (t === 'kiosks') renderKiosks();
+  if (t === 'links' && !links) api('GET', null, '/api/shortcuts').then(j => { links = j.items; renderLinks(); }).catch(e => alert(e.message));
   window.scrollTo(0, 0);
 }
-function switchTo(t){
-  if (t === tab) return;
-  const leavingOwnSave = OWN_SAVE.includes(tab) || OWN_SAVE.includes(t);
-  if (dirty && leavingOwnSave) {
-    if (!confirm('Wijzigingen zijn nog niet opgeslagen. Toch wisselen?')) return;
-    dirty = false; $('status').textContent = '';
-    if (tab === 'links') links = null; else if (tab === 'media') media = null; else if (tab === 'kiosks') loadKiosks();
-    else api('GET').then(j => { data = j; render(); renderFood(); renderScreen(); });
-  }
-  showTab(t);
-}
+// Wisselen mag altijd: wat niet is opgeslagen blijft bewaard tot Opslaan (één knop voor alles)
+function switchTo(t){ if (t !== tab) showTab(t); }
 $('statusRefresh').onclick = () => loadStatus();
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) switchTo(b.dataset.tab); });
 $('cats').addEventListener('click', e => {
@@ -1237,9 +1355,148 @@ $('cats').addEventListener('click', e => {
 });
 try { const t = localStorage.getItem('pptab'); if (t) tab = t; } catch (e) {}
 
+// Aantikbare verwijzingen in de uitleg: <a data-go="keys">
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-go]'); if (!a) return;
+  e.preventDefault();
+  if (simple && catOf(a.dataset.go) !== SIMPLE_CAT) setMode(false);
+  switchTo(a.dataset.go);
+});
+
+// ---------- Eenvoudig / Uitgebreid ----------
+function setMode(s){
+  simple = s;
+  document.body.classList.toggle('simple', s);
+  $('modeSimple').classList.toggle('on', s); $('modeFull').classList.toggle('on', !s);
+  try { localStorage.setItem('ppmode', s ? 'simple' : 'full'); } catch (e) {}
+  showTab(tab);
+}
+$('modeSimple').onclick = () => setMode(true);
+$('modeFull').onclick = () => setMode(false);
+try { simple = localStorage.getItem('ppmode') === 'simple'; } catch (e) {}
+document.body.classList.toggle('simple', simple);
+$('modeSimple').classList.toggle('on', simple); $('modeFull').classList.toggle('on', !simple);
+
+// ---------- Zoeken naar een instelling ----------
+const TAB_WORDS = {agenda: 'mededelingen activiteiten planning week', food: 'eten menu diner verjaardag feest', board: 'bericht melding praatkaart',
+  tiles: 'tegels startscherm foto icoon volgorde', top: 'klok datum nieuws bovenbalk', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
+  links: 'website link', relax: 'ontspanning favorieten muziek meezingen verhalen spelletjes', travel: 'bus trein halte station verkeer ov ns',
+  look: 'thema achtergrond kleur glas unsplash seizoen versiering', read: 'tekst groot contrast knoppen slechtziend', speech: 'voorlezen spraak microfoon herinnering stem',
+  saver: 'screensaver nacht dimmen fotoalbum', kiosks: 'status live meerdere kopiëren versie', keys: 'sleutel unsplash google agenda ns koppelen ical',
+  access: 'wachtwoord inloggen adres back-up herstel', system: 'naam vastlopen offline internet gebruik statistiek wizard'};
+let findIndex = null;
+function buildFind(){
+  findIndex = [];
+  for (const b of $('tabs').querySelectorAll('button')) {
+    const t = b.dataset.tab, sec = $('tab-' + t); if (!sec) continue;
+    const tabName = b.textContent.trim();
+    findIndex.push({t, el: sec, text: tabName, extra: TAB_WORDS[t] || '', head: true});
+    for (const el of sec.querySelectorAll('h2, h3, .set > span, .set > label, label.toggle, summary')) {
+      const text = el.textContent.replace(/\s+/g, ' ').trim(); if (!text || text.length < 3) continue;
+      findIndex.push({t, el, text: text.length > 90 ? text.slice(0, 88) + '…' : text, tabName});
+    }
+  }
+}
+function runFind(){
+  if (!findIndex) buildFind();
+  const q = $('find').value.trim().toLowerCase();
+  if (q.length < 2) { $('findRes').hidden = true; return; }
+  const words = q.split(/\s+/);
+  const hits = findIndex.filter(x => { const hay = (x.text + ' ' + (x.extra || '') + ' ' + (x.tabName || '')).toLowerCase(); return words.every(w => hay.includes(w)); })
+    .sort((a, b) => (b.head ? 1 : 0) - (a.head ? 1 : 0)).slice(0, 8);
+  $('findRes').innerHTML = hits.map((h, i) => `<button data-i="${findIndex.indexOf(h)}">${h.head ? '<b>' + esc(h.text) + '</b>' : esc(h.text) + ' <span class="hint">· ' + esc(h.tabName) + '</span>'}</button>`).join('')
+    || '<p class="hint">Niets gevonden.</p>';
+  $('findRes').hidden = false;
+}
+$('find').addEventListener('input', runFind);
+$('find').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('findRes').querySelector('button'); if (b) b.click(); } if (e.key === 'Escape') { $('find').value = ''; runFind(); } });
+$('findRes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const h = findIndex[+b.dataset.i];
+  if (simple && catOf(h.t) !== SIMPLE_CAT) setMode(false);
+  switchTo(h.t); $('find').value = ''; $('findRes').hidden = true;
+  if (!h.head) setTimeout(() => {
+    const el = h.el.closest('.set > *') ? h.el : (h.el.closest('.card') || h.el);
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }, 50);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.find')) $('findRes').hidden = true; });
+
+// ---------- Welke kiosk beheer je ----------
+const KIOSK_COLORS = ['#2E8B57', '#2F6FB2', '#8E44AD', '#C0392B', '#B7791F', '#16808A', '#5B6478'];
+function showWho(){
+  const i = base ? kiosks.findIndex(k => kioskBase(k) === base) : -1;
+  const own = data.settings && data.settings.name;
+  const name = base ? (kiosks[i] && kiosks[i].name) || base : own || 'deze kiosk';
+  const color = KIOSK_COLORS[(i + 1) % KIOSK_COLORS.length];
+  $('whoName').textContent = name + (!base && own && kiosks.length ? ' (deze kiosk)' : '');
+  $('whoDot').style.background = color;
+  document.querySelector('header').style.background = color;
+  $('who').classList.toggle('remote', !!base);
+}
+
+// ---------- Tegels: volgorde ----------
+const TILE_PAGES = ['presentations', 'stream', 'shortcuts', 'games', 'relax', 'talk', 'travel', 'weather'];
+function renderTileOrder(){
+  const order = (data.settings.tileOrder || []).filter(p => TILE_PAGES.includes(p));
+  const all = [...order, ...TILE_PAGES.filter(p => !order.includes(p))];
+  for (const p of all) $('tileList').appendChild($('tileList').querySelector(`[data-page="${p}"]`));
+}
+$('tileList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mv]'); if (!b) return;
+  const row = b.closest('.tile'), mv = +b.dataset.mv;
+  const other = mv < 0 ? row.previousElementSibling : row.nextElementSibling;
+  if (!other) return;
+  if (mv < 0) $('tileList').insertBefore(row, other); else $('tileList').insertBefore(other, row);
+  data.settings.tileOrder = [...$('tileList').querySelectorAll('.tile')].map(x => x.dataset.page);
+  changed(); b.focus();
+});
+
+// ---------- Koppelingen ----------
+function keyPill(id, ok, txt){ const el = $(id); el.textContent = txt; el.className = 'kstate ' + (ok ? 'on' : 'off'); }
+async function loadKeys(){
+  uKeyState(); loadGcal();
+  try { const j = await api('GET', null, '/api/ns/key'); keyPill('nsState', j.set, j.set ? '✓ ingesteld' : 'niet ingesteld'); $('nsKeyInfo').textContent = j.set ? 'Er is een NS-sleutel ingesteld. Een nieuwe plakken vervangt hem.' : ''; } catch (e) {}
+}
+
+// ---------- Welkomstwizard (eerste keer) ----------
+let wStep = 1, wTheme = 'standaard';
+function wShow(){
+  for (const s of $('wizard').querySelectorAll('.wstep')) s.hidden = +s.dataset.w !== wStep;
+  $('wBack').hidden = wStep === 1;
+  $('wNext').textContent = wStep === 3 ? 'Klaar' : 'Volgende';
+  $('wDots').textContent = [1, 2, 3].map(n => n === wStep ? '●' : '○').join(' ');
+}
+function openWizard(){
+  wStep = 1; wTheme = (data.settings && data.settings.theme) || 'standaard';
+  $('wName').value = (data.settings && data.settings.name) || '';
+  for (const b of $('wThemes').querySelectorAll('button')) b.classList.toggle('on', b.dataset.theme === wTheme);
+  wShow(); $('wizard').showModal();
+}
+function maybeWizard(){
+  let seen = false; try { seen = localStorage.getItem('ppwizard') === '1'; } catch (e) {}
+  if (!base && !seen && !(data.settings && data.settings.name)) openWizard();
+}
+function wDone(){ try { localStorage.setItem('ppwizard', '1'); } catch (e) {} $('wizard').close(); }
+$('wThemes').addEventListener('click', e => { const b = e.target.closest('button[data-theme]'); if (!b) return; wTheme = b.dataset.theme; for (const x of $('wThemes').querySelectorAll('button')) x.classList.toggle('on', x === b); });
+$('wSkip').onclick = wDone;
+$('wBack').onclick = () => { wStep = Math.max(1, wStep - 1); wShow(); };
+$('wNext').onclick = () => {
+  if (wStep < 3) { wStep++; wShow(); return; }
+  const s = data.settings;
+  s.name = $('wName').value.trim(); s.theme = wTheme;
+  if ($('wBig').checked) { s.textScale = 1.2; s.bigButtons = true; }
+  const title = $('wTitle').value.trim();
+  if (title) data.items.push({id: '', start: $('wStart').value || '10:00', end: '', title, icon: '', image: '', note: '', color: COLORS[0], days: [1,2,3,4,5,6,7], date: ''});
+  wDone(); changed(); $('save').click();
+};
+$('wizard').addEventListener('cancel', () => { try { localStorage.setItem('ppwizard', '1'); } catch (e) {} });
+$('wizardAgain').onclick = openWizard;
+
 // ---------- Google Agenda ----------
 async function loadGcal(){
-  try { const j = await api('GET', null, '/api/calendar'); $('gcalInfo').textContent = j.set ? `Gekoppeld (${j.host}). ${j.status || ''}` : 'Nog niet gekoppeld.'; } catch (e) { $('gcalInfo').textContent = e.message; }
+  try { const j = await api('GET', null, '/api/calendar'); $('gcalInfo').textContent = j.set ? `Gekoppeld (${j.host}). ${j.status || ''}` : ''; keyPill('gcalState', j.set, j.set ? '✓ gekoppeld' : 'niet gekoppeld'); } catch (e) { $('gcalInfo').textContent = e.message; }
 }
 $('gcalSave').onclick = async () => {
   const url = $('gcalUrl').value.trim();
@@ -1275,7 +1532,7 @@ $('boardClear').onclick = async () => { if (!confirm('Alle berichten en meldinge
 function showTravel(){ const s = data.settings; $('ovStopShow').textContent = s.ovStopName || 'geen'; $('nsShow').textContent = s.nsStationName || 'geen'; }
 async function loadTravel(){
   showTravel();
-  try { const j = await api('GET', null, '/api/ns/key'); $('nsKeyInfo').textContent = j.set ? 'Er is een NS-sleutel ingesteld.' : 'Nog geen NS-sleutel.'; } catch (e) {}
+  try { const j = await api('GET', null, '/api/ns/key'); $('nsKeyShort').textContent = j.set ? '✓ Sleutel is ingesteld.' : 'Nog geen sleutel.'; } catch (e) {}
 }
 async function travelSearch(kind){
   const q = $(kind + 'Query').value.trim(), box = $(kind + 'Results');
@@ -1295,7 +1552,7 @@ for (const kind of ['ov', 'ns']) {
     $(kind + 'Results').innerHTML = ''; showTravel(); changed();
   });
 }
-$('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? 'Opgeslagen.' : 'Sleutel verwijderd.'; } catch (e) { alert(e.message); } };
+$('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? 'Opgeslagen.' : 'Sleutel verwijderd.'; loadKeys(); } catch (e) { alert(e.message); } };
 
 // ---------- Status van de kiosken ----------
 async function loadStatus(){
@@ -1408,12 +1665,12 @@ function renderMedia(){
 }
 $('mediaLists').addEventListener('change', e => {
   const cat = e.target.closest('[data-cat]'); if (!cat || e.target.dataset.i === undefined) return;
-  media[cat.dataset.cat][+e.target.dataset.i].on = e.target.checked; changed();
+  media[cat.dataset.cat][+e.target.dataset.i].on = e.target.checked; changed('media');
 });
 $('mediaLists').addEventListener('click', e => {
   const b = e.target.closest('button[data-all]'); if (!b) return;
   const k = b.closest('[data-cat]').dataset.cat;
-  media[k].forEach(m => m.on = b.dataset.all === '1'); changed(); renderMedia();
+  media[k].forEach(m => m.on = b.dataset.all === '1'); changed('media'); renderMedia();
 });
 
 // ---------- Snelkoppelingen ----------
@@ -1433,17 +1690,17 @@ function renderLinks(){
 }
 $('links').addEventListener('input', e => {
   const row = e.target.closest('[data-l]'); if (!row || !e.target.dataset.k) return;
-  links[row.dataset.l][e.target.dataset.k] = e.target.value; changed();
+  links[row.dataset.l][e.target.dataset.k] = e.target.value; changed('links');
 });
 $('links').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.closest('[data-l]').dataset.l;
-  if (b.dataset.act === 'dellink') { if (confirm('"' + links[i].name + '" verwijderen?')) { links.splice(i, 1); changed(); renderLinks(); } }
-  if (b.dataset.act === 'up' && i > 0) { [links[i - 1], links[i]] = [links[i], links[i - 1]]; changed(); renderLinks(); }
+  if (b.dataset.act === 'dellink') { if (confirm('"' + links[i].name + '" verwijderen?')) { links.splice(i, 1); changed('links'); renderLinks(); } }
+  if (b.dataset.act === 'up' && i > 0) { [links[i - 1], links[i]] = [links[i], links[i - 1]]; changed('links'); renderLinks(); }
 });
 $('addLink').onclick = () => {
   links.push({group: links.length ? links[links.length - 1].group : 'Online', name: '', url: 'https://', icon: '🌐', color: '#3A4A6B'});
-  changed(); renderLinks(); window.scrollTo(0, document.body.scrollHeight);
+  changed('links'); renderLinks(); window.scrollTo(0, document.body.scrollHeight);
 };
 
 // ---------- Kiosken ----------
@@ -1470,13 +1727,13 @@ function renderKiosks(){
 }
 $('kiosks').addEventListener('input', e => {
   const r = e.target.closest('[data-k]'); if (!r || !e.target.dataset.f) return;
-  kiosks[r.dataset.k][e.target.dataset.f] = e.target.value; changed();
+  kiosks[r.dataset.k][e.target.dataset.f] = e.target.value; changed('kiosks');
 });
 function kioskBase(k){ let a = String(k.address || '').trim().replace(/\/+$/, ''); if (!/^https?:\/\//.test(a)) a = 'http://' + a; return a; }
 $('kiosks').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.closest('[data-k]').dataset.k;
-  if (b.dataset.act === 'del') { kiosks.splice(i, 1); changed(); renderKiosks(); return; }
+  if (b.dataset.act === 'del') { kiosks.splice(i, 1); changed('kiosks'); renderKiosks(); return; }
   if (b.dataset.act === 'test') {
     b.textContent = '…';
     try {
@@ -1485,10 +1742,10 @@ $('kiosks').addEventListener('click', async e => {
     } catch (err) { b.textContent = 'Niet bereikbaar'; }
   }
 });
-$('addKiosk').onclick = () => { kiosks.push({name: '', address: '', code: ''}); changed(); renderKiosks(); };
+$('addKiosk').onclick = () => { kiosks.push({name: '', address: '', code: ''}); changed('kiosks'); renderKiosks(); };
 function switchTarget(v){
   if (dirty && !confirm('Wijzigingen zijn nog niet opgeslagen. Toch wisselen?')) { $('target').value = base ? String(kiosks.findIndex(k => k.address === base)) : ''; return; }
-  dirty = false; $('status').textContent = '';
+  clearDirty(); $('status').textContent = '';
   if (v === '') { base = ''; code = ownCode; }
   else { const k = kiosks[+v]; base = kioskBase(k); code = k.code; }
   $('target').value = v;
