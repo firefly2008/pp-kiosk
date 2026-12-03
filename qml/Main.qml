@@ -1318,6 +1318,8 @@ Rectangle {
         running: selfTest !== ""
         interval: 3000
         onTriggered: {
+            // Nieuwe kiosk = rustig startscherm (zonder nieuws); de nieuws-rooktests zetten het nieuws weer aan
+            if (["news", "marquee", "v015", "newspage"].indexOf(selfTest) >= 0) agenda.setTestSetting("calm", false)
             if (selfTest === "agenda") {
                 agenda.setTestTime("10:30")
                 console.info("Agenda test: now " + agenda.currentIndex + " title " + (root.current ? root.current.title : "-") + " next " + (root.next ? root.next.title : "-"))
