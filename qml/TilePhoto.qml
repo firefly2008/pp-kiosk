@@ -7,6 +7,7 @@ Item {
     id: tp
     property url source
     property real radius: 0
+    property bool shade: true      // donker verloop onderaan (voor tekst op de foto)
     readonly property bool ready: photo.status === Image.Ready
     onReadyChanged: if (ready) console.info("Tile photo shown")
 
@@ -37,7 +38,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: tp.radius
-        visible: tp.ready
+        visible: tp.ready && tp.shade
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#00000000" }
             GradientStop { position: 0.45; color: "#22000000" }

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Alle iconen als foto: nieuwe schakelaar (Startscherm › Tegels). Bij elke activiteit (NU, STRAKS, Mijn dag), het eten, het weer en het seizoen zoekt de kiosk een passende foto op Unsplash en houdt die vast.",
+      "Beheermenu opnieuw ingedeeld: 5 categorieën (Vandaag & week, Startscherm, Inhoud, Uiterlijk & hulp, Beheer). Alle tegels in één lijst, ook in een eigen volgorde. Alle sleutels (Unsplash, NS, Google Agenda) samen bij Beheer › Koppelingen, met stappen.",
+      "Beheer: zoekveld voor instellingen, knop Eenvoudig (alleen dagplanning, eten en berichten), stip bij niet-opgeslagen wijzigingen, bovenaan welke kiosk je beheert, op de telefoon een balk onderin, en een welkomstwizard bij de eerste keer.",
+      "Beheer: lijst met alle foto's bij de iconen. Per woord een beter zoekwoord typen of \"Andere foto\" kiezen, met de fotograaf als link. De fotografen staan ook in het Unsplash-overzicht op het scherm."
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-02",
     "notes": [
@@ -11,7 +21,7 @@
     "version": "0.12.0",
     "date": "2026-12-02",
     "notes": [
-      "Startscherm: nieuwe schakelaar \"Foto in plaats van icoon\" (Scherm & thema › Startscherm). De kiosk zoekt zelf bij elke tegel een passende foto van Unsplash en ververst die elke week. Knop \"Nu nieuwe foto's\" haalt meteen nieuwe op."
+      "Startscherm: nieuwe schakelaar \"Foto in plaats van icoon\" (Startscherm › Tegels). De kiosk zoekt zelf bij elke tegel een passende foto van Unsplash en ververst die elke week. Knop \"Nu nieuwe foto's\" haalt meteen nieuwe op."
     ]
   },
   {

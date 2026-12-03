@@ -19,6 +19,7 @@ Rectangle {
     readonly property bool adult: cfg.theme === "volwassen" && !contrast
     // Glas-thema: donker, doorschijnende glaskaarten, zachte gloed, grote letters en pill-knoppen
     readonly property bool glass: cfg.theme === "glas" && !contrast
+    readonly property bool photoOn: photoIcons.enabled && !contrast
     // Extra wensen 0.11 (beheer: Scherm > Startscherm / Uiterlijk)
     readonly property bool analog: cfg.clockStyle === "analoog"
     readonly property bool dayBig: cfg.dayBig === true
@@ -108,8 +109,22 @@ Rectangle {
 
     // Pictogram van een activiteit: eigen plaatje (picto) of anders de emoji
     component Picto: Item {
+        id: pic
         property var it: null
         property real size: 64
+        // Foto in plaats van icoon (schakelaar "Alle iconen als foto"); een eigen plaatje blijft staan
+        property string word: it ? (it.photoWord || it.title || "") : ""
+        property string query: ""
+        readonly property string photo: root.photoOn && !(it && it.imageUrl) && word !== "" ? (photoIcons.revision, photoIcons.url(word, query)) : ""
+        readonly property bool hasPhoto: photo !== "" && picPhoto.ready
+        TilePhoto {
+            id: picPhoto
+            anchors.fill: parent
+            radius: Math.min(width, height) * 0.2
+            shade: false
+            source: pic.photo
+            visible: pic.photo !== ""
+        }
         Image {
             anchors.fill: parent
             visible: !!(parent.it && parent.it.imageUrl)
@@ -121,7 +136,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
-            visible: !(parent.it && parent.it.imageUrl)
+            visible: !(parent.it && parent.it.imageUrl) && !pic.hasPhoto
             text: parent.it ? (parent.it.icon || "") : ""
             font.family: root.emojiFont
             font.pixelSize: parent.size
@@ -195,11 +210,33 @@ Rectangle {
                     text: root.part.hello + ", het is " + root.now.toLocaleDateString(Qt.locale("nl_NL"), "dddd")
                     font.pixelSize: (root.dayBig ? 66 : 52) * root.f; font.bold: true; color: root.green
                 }
-                Text {
-                    text: root.now.toLocaleDateString(Qt.locale("nl_NL"), "d MMMM yyyy")
-                          + (root.dayBig ? "  ·  " + root.season.name + " " + root.season.icon : "")
-                          + (root.analog ? "  ·  " + Qt.formatTime(root.now, "HH:mm") + " uur" : "")
-                    font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
+                Row {
+                    id: dateRow
+                    spacing: 14 * root.f
+                    readonly property string seasonPhoto: root.photoOn && root.dayBig ? (photoIcons.revision, photoIcons.url(root.season.name, root.season.name + " natuur")) : ""
+                    readonly property bool seasonShown: seasonPhoto !== "" && seasonPic.ready
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.now.toLocaleDateString(Qt.locale("nl_NL"), "d MMMM yyyy")
+                              + (root.dayBig ? "  ·  " + root.season.name + (dateRow.seasonShown ? "" : " " + root.season.icon) : "")
+                              + (root.analog && !dateRow.seasonShown ? "  ·  " + Qt.formatTime(root.now, "HH:mm") + " uur" : "")
+                        font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
+                    }
+                    TilePhoto {
+                        id: seasonPic
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: (root.dayBig ? 64 : 52) * root.f; height: width
+                        radius: width * 0.25
+                        shade: false
+                        source: dateRow.seasonPhoto
+                        visible: dateRow.seasonPhoto !== "" && ready
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.analog && dateRow.seasonShown
+                        text: "·  " + Qt.formatTime(root.now, "HH:mm") + " uur"
+                        font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
+                    }
                 }
             }
             // Lang vasthouden op de klok: beheergegevens tonen (adres, code, QR)
@@ -308,11 +345,29 @@ Rectangle {
                     onTapped: { volumePanel.visible = !volumePanel.visible; volumeHide.restart() }
                 }
             }
-            Text {
+            Item {
+                id: weatherIcon
                 anchors.verticalCenter: parent.verticalCenter
-                text: weather.available ? weather.icon : root.part.icon
-                font.family: root.emojiFont
-                font.pixelSize: 96 * root.f
+                readonly property string photo: root.photoOn && weather.available ? (photoIcons.revision, photoIcons.url(weather.text, weather.text + " lucht")) : ""
+                width: photo !== "" && weatherPhoto.ready ? 120 * root.f : weatherEmoji.implicitWidth
+                height: Math.max(120 * root.f, weatherEmoji.implicitHeight)
+                Text {
+                    id: weatherEmoji
+                    anchors.centerIn: parent
+                    visible: !(weatherIcon.photo !== "" && weatherPhoto.ready)
+                    text: weather.available ? weather.icon : root.part.icon
+                    font.family: root.emojiFont
+                    font.pixelSize: 96 * root.f
+                }
+                TilePhoto {
+                    id: weatherPhoto
+                    anchors.centerIn: parent
+                    width: 120 * root.f; height: width
+                    radius: width * 0.22
+                    shade: false
+                    source: weatherIcon.photo
+                    visible: weatherIcon.photo !== ""
+                }
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
@@ -346,8 +401,10 @@ Rectangle {
         root.page = "news"
     }
     readonly property var tickerItem: tickerItems.length > 0 ? tickerItems[tickerIndex % tickerItems.length] : null
+    // Lichtkrant: alle koppen (en mededelingen) lopen achter elkaar voorbij
+    readonly property bool marquee: cfg.news !== false && cfg.newsMarquee !== false && news.headlines.length > 0
     Timer {
-        interval: 9000; repeat: true; running: root.tickerItems.length > 1
+        interval: 9000; repeat: true; running: root.tickerItems.length > 1 && !root.marquee
         onTriggered: tickerFade.restart()
     }
     SequentialAnimation {
@@ -360,7 +417,7 @@ Rectangle {
         id: messageBar
         anchors { left: parent.left; right: parent.right; top: header.bottom; leftMargin: 48 * root.s; rightMargin: 48 * root.s; topMargin: 8 * root.s }
         visible: root.tickerItem !== null
-        readonly property bool isNews: visible && root.tickerItem.kind === "news"
+        readonly property bool isNews: visible && (root.marquee || root.tickerItem.kind === "news")
         height: visible ? 84 * root.f : 0
         radius: root.r(20)
         color: root.contrast ? "#000000" : root.glass ? (isNews ? "#33000000" : "#33FFD970") : isNews ? "#1F2A44" : root.adult ? "#E8DFC8" : "#FFF4CC"
@@ -369,11 +426,95 @@ Rectangle {
         // Tik op een nieuwsbericht: het hele bericht lezen op de nieuwspagina
         TapHandler {
             gesturePolicy: TapHandler.ReleaseWithinBounds
-            enabled: messageBar.isNews
+            enabled: messageBar.isNews && !root.marquee
             onTapped: root.openNews(root.tickerItem)
+        }
+        // Lichtkrant
+        RowLayout {
+            id: marqueeRow
+            visible: root.marquee
+            anchors { fill: parent; leftMargin: 20 * root.s; rightMargin: 20 * root.s }
+            spacing: 20 * root.s
+            Rectangle {
+                Layout.preferredHeight: 56 * root.f
+                Layout.preferredWidth: marqueeLabel.implicitWidth + 32 * root.s
+                radius: root.r(12)
+                color: "#E1251B"
+                Text {
+                    id: marqueeLabel
+                    anchors.centerIn: parent
+                    text: "NOS NIEUWS"
+                    font.pixelSize: 30 * root.f; font.bold: true; font.letterSpacing: 2 * root.s; color: "#FFFFFF"
+                }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.openNews(null) }
+            }
+            Item {
+                id: marqueeStrip
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                Row {
+                    id: band
+                    anchors.verticalCenter: parent.verticalCenter
+                    Repeater {
+                        model: root.marquee ? 2 : 0      // twee keer achter elkaar: zo loopt het naadloos rond
+                        delegate: Row {
+                            Repeater {
+                                model: root.tickerItems
+                                delegate: Row {
+                                    required property var modelData
+                                    spacing: 14 * root.s
+                                    rightPadding: 70 * root.s
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: modelData.kind === "news" && modelData.time !== ""
+                                        text: modelData.time
+                                        font.pixelSize: 32 * root.f; color: "#8BE9C0"; font.bold: true
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: modelData.kind !== "news"
+                                        text: "📢"
+                                        font.family: root.emojiFont
+                                        font.pixelSize: 36 * root.f
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.title
+                                        font.pixelSize: 38 * root.f; font.bold: true
+                                        color: modelData.kind === "news" ? "#FFFFFF" : "#FFE08A"
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "•"
+                                        font.pixelSize: 38 * root.f; color: "#6F7BA0"
+                                    }
+                                    TapHandler {
+                                        gesturePolicy: TapHandler.ReleaseWithinBounds
+                                        onTapped: if (modelData.kind === "news") root.openNews(modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                NumberAnimation {
+                    id: marqueeAnim
+                    target: band; property: "x"
+                    from: 0; to: -band.width / 2
+                    duration: Math.max(1000, band.width / 2 / (Math.max(30, root.cfg.marqueeSpeed || 80) * root.s) * 1000)
+                    loops: Animation.Infinite
+                    running: root.marquee && root.page === "home" && band.width > 0 && !root.night
+                }
+                Connections {
+                    target: band
+                    function onWidthChanged() { if (marqueeAnim.running) marqueeAnim.restart() }
+                }
+            }
         }
         RowLayout {
             id: tickerRow
+            visible: !root.marquee
             anchors { fill: parent; leftMargin: 20 * root.s; rightMargin: 28 * root.s }
             spacing: 20 * root.s
             Rectangle {
@@ -697,7 +838,8 @@ Rectangle {
                     spacing: 18 * root.s
                     Picto {
                         Layout.preferredWidth: 84 * root.s; Layout.preferredHeight: 84 * root.s
-                        it: ({ icon: "🍽️", imageUrl: agenda.todayMenu.imageUrl })
+                        it: ({ icon: "🍽️", imageUrl: agenda.todayMenu.imageUrl, title: agenda.todayMenu.dish || "" })
+                        query: (agenda.todayMenu.dish || "") + " eten"
                         size: 64 * root.s
                     }
                     Column {
@@ -1087,9 +1229,10 @@ Rectangle {
             } else if (selfTest === "puzzle") {
                 root.page = "games"
                 pageLoader.item.startPuzzle(3)
-            } else if (selfTest === "news") {
+            } else if (selfTest === "news" || selfTest === "marquee") {
                 news.loadSample()
                 console.info("News ticker: " + root.tickerItems.length + " items, shown " + (root.tickerItem ? root.tickerItem.title : "-"))
+                console.info("News marquee: " + root.marquee + " items " + root.tickerItems.length)
             } else if (selfTest === "extras") {
                 agenda.setTestSetting("clockStyle", "analoog")
                 agenda.setTestSetting("dayBig", true)
@@ -1187,6 +1330,12 @@ Rectangle {
                 console.info("Tile photo url set: " + (root.cfg.tilePhotoUrls && root.cfg.tilePhotoUrls.games ? "yes" : "no"))
                 console.info("Photo credits: " + root.photoCredits.length + " " + (root.photoCredits.length ? root.photoCredits[0].credit + " " + root.photoCredits[0].creditUrl : "") + " pill " + creditPill.visible)
                 creditsPopup.visible = true
+            } else if (selfTest === "photoicons") {
+                agenda.setTestSetting("photoIcons", true)
+                const w = root.items.length ? root.items[0].title : "Test"
+                photoIcons.setTestPhoto(w, agenda.testPhoto())
+                console.info("Photo icons: enabled " + photoIcons.enabled + " url " + (photoIcons.url(w) !== "" ? "yes" : "no")
+                             + " credits " + root.photoCredits.filter(c => c.what === w).length)
             } else if (selfTest === "admin") {
                 adminPanel.visible = true
                 admin.selfTest()
@@ -1352,11 +1501,17 @@ Rectangle {
                     text: "Deze foto's zijn gemaakt door fotografen op Unsplash. Tik op een naam of foto om hem op Unsplash te bekijken."
                     font.pixelSize: 28 * root.s; color: root.glass ? "#C3CAE0" : "#55607A"
                 }
-                Repeater {
+                ListView {
+                    width: parent.width
+                    height: Math.min(count * 86 * root.s, 560 * root.s)
+                    clip: true
+                    spacing: 16 * root.s
+                    boundsBehavior: Flickable.StopAtBounds
                     model: creditsPopup.visible ? root.photoCredits : []
                     delegate: RowLayout {
                         required property var modelData
-                        width: creditCol.width
+                        width: ListView.view.width
+                        height: 70 * root.s
                         spacing: 16 * root.s
                         Text {
                             Layout.fillWidth: true
@@ -1528,6 +1683,24 @@ Rectangle {
         const out = []
         if (bgImage.visible && !!bg.credit)
             out.push({ what: "Achtergrond", credit: bg.credit, creditUrl: bg.creditUrl || "", photoUrl: bg.photoUrl || "" })
+        if (photoOn) {
+            photoIcons.revision
+            const words = []
+            if (current) words.push(current.title)
+            if (next) words.push(next.title)
+            for (const it of items) words.push(it.title)
+            if (agenda.todayMenu.dish && !agenda.todayMenu.imageUrl) words.push(agenda.todayMenu.dish)
+            if (weather.available) words.push(weather.text)
+            if (dayBig) words.push(season.name)
+            const seen = {}
+            for (const w of words) {
+                if (!w || seen[w.toLowerCase()]) continue
+                seen[w.toLowerCase()] = true
+                const inf = photoIcons.info(w)
+                if (inf.credit && photoIcons.url(w) !== "")
+                    out.push({ what: w, credit: inf.credit, creditUrl: inf.creditUrl || "", photoUrl: inf.photoUrl || "" })
+            }
+        }
         if (cfg.tilePhotos === true && !contrast) {
             const urls = cfg.tilePhotoUrls || {}, files = cfg.tilePhotoFiles || {}
             for (const page of Object.keys(tileNames)) {

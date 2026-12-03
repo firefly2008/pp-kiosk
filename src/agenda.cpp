@@ -329,6 +329,9 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
     static const QRegularExpression colorRe(QStringLiteral("^#[0-9A-Fa-f]{6}$"));
     QJsonObject settings{
         {QStringLiteral("tilePhotos"), si.value(QStringLiteral("tilePhotos")).toBool(false)},
+        {QStringLiteral("photoIcons"), si.value(QStringLiteral("photoIcons")).toBool(false)},
+        {QStringLiteral("newsMarquee"), si.value(QStringLiteral("newsMarquee")).toBool(true)},
+        {QStringLiteral("marqueeSpeed"), qBound(30, si.value(QStringLiteral("marqueeSpeed")).toInt(80), 200)},
         {QStringLiteral("name"), si.value(QStringLiteral("name")).toString().trimmed().left(40)},
         {QStringLiteral("speak"), si.value(QStringLiteral("speak")).toBool(false)},
         {QStringLiteral("chime"), si.value(QStringLiteral("chime")).toBool(true)},
@@ -523,7 +526,8 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("relax"), true}, {QStringLiteral("saverFade"), true}, {QStringLiteral("radioRegion"), QString()},
         {QStringLiteral("readAloud"), true}, {QStringLiteral("talkTile"), false}, {QStringLiteral("talkAlert"), true}, {QStringLiteral("travelTile"), false},
         {QStringLiteral("tilePres"), true}, {QStringLiteral("tileStream"), true}, {QStringLiteral("tileLinks"), true},
-        {QStringLiteral("tilePhotos"), false}};
+        {QStringLiteral("tilePhotos"), false}, {QStringLiteral("photoIcons"), false},
+        {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }

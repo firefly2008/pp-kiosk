@@ -21,6 +21,12 @@ h3{font-size:18px;margin:0 0 8px}
 .row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:start}
 .pict{width:56px;height:56px;border-radius:12px;font-size:32px;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;padding:4px;overflow:hidden}
 .pict img,.thumb{width:100%;height:100%;object-fit:contain}
+.piList{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.piRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px;border:1px solid #e3e0d8;border-radius:10px}
+.piRow img,.piEmpty{width:56px;height:56px;border-radius:10px;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:#eee;text-align:center}
+.piRow b{min-width:120px}
+.piRow input{flex:1;min-width:140px}
+.piRow small{flex-basis:100%}
 .fields{display:grid;grid-template-columns:110px 110px 1fr;gap:8px}
 .fields .wide{grid-column:1/-1}
 label{font-size:14px;color:var(--grijs);display:block}
@@ -349,6 +355,13 @@ a{color:var(--groen)}
       <button id="tilePhotoNow">Nu nieuwe foto's</button>
       <p id="tilePhotoCredits" class="hint"></p>
     </div>
+    <span>Alle iconen als foto</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sPhotoIcons"> Foto in plaats van icoon bij activiteiten, eten, weer en seizoen (Unsplash)</label>
+      <p class="hint">De kiosk zoekt bij elke activiteit (NU, STRAKS, Mijn dag), bij het eten, het weer en het seizoen één passende foto en houdt die vast. Klopt een foto niet? Typ hieronder een beter zoekwoord of kies "Andere foto". Een eigen plaatje bij een activiteit blijft staan. Bij hoog contrast blijven de iconen staan. Nieuwe foto's komen rustig binnen (Unsplash staat ongeveer 25 foto's per uur toe).</p>
+      <div id="photoIconList" class="piList"></div>
+      <button id="photoIconsReload">Lijst verversen</button> <button id="photoIconsClear">Alle foto's opnieuw zoeken</button>
+    </div>
   </div>
  </section>
 
@@ -362,7 +375,13 @@ a{color:var(--groen)}
     <label class="toggle"><input type="checkbox" id="sDayBig"> Dag, datum en seizoen groot bovenaan ("Vrijdag 27 november · herfst")</label>
 
     <span>Nieuws</span>
-    <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm (wisselt met de mededelingen)</label>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm</label>
+      <label class="toggle"><input type="checkbox" id="sMarquee"> Als lichtkrant: alle koppen lopen achter elkaar voorbij (uit: één kop tegelijk, wisselt met de mededelingen)</label>
+      <label style="display:block;margin-top:6px">Snelheid van de lichtkrant: <b id="marqueeVal"></b>
+        <input type="range" id="sMarqueeSpeed" min="30" max="200" step="10" style="width:100%"></label>
+      <p class="hint">Tik op een kop in de lichtkrant: dat bericht opent. Mededelingen lopen mee in de lichtkrant.</p>
+    </div>
   </div>
   <p class="hint">Mededelingen typ je bij <a href="#" data-go="agenda">Dagplanning</a>.</p>
  </section>
@@ -1031,9 +1050,9 @@ $('addSpecial').onclick = () => { data.special.push({title: '', date: '', icon: 
 
 // ---------- Scherm ----------
 const S = {sName: 'name', sSpeak: 'speak', sChime: 'chime', sScale: 'textScale', sContrast: 'contrast', sSaver: 'screensaverMinutes', sRadioSaver: 'radioSaverMinutes',
-           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
+           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarquee: 'newsMarquee', sMarqueeSpeed: 'marqueeSpeed', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
 async function renderScreen(){
-  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
   try {
     const p = await api('GET', null, '/api/presentations');
     $('sSaverPres').innerHTML = '<option value="">De eerste presentatie</option>' + p.items.map(x => `<option value="${esc(x.name)}">${esc(x.title)}</option>`).join('');
@@ -1043,14 +1062,14 @@ async function renderScreen(){
     if (el.type === 'checkbox') el.checked = !!s[k];
     else el.value = String(s[k] ?? '');
   }
-  renderLook(); showGlass(); showTileCredits(); renderTileOrder(); $('nightDimVal').textContent = $('sNightDim').value + '%';
+  renderLook(); showGlass(); showTileCredits(); renderTileOrder(); renderPhotoIcons(); showMarquee(); $('nightDimVal').textContent = $('sNightDim').value + '%';
   $('sScale').value = [1, 1.2, 1.4].reduce((a, b) => Math.abs(b - s.textScale) < Math.abs(a - s.textScale) ? b : a, 1);
   showName();
 }
 for (const [id, k] of Object.entries(S)) {
   $(id).addEventListener('input', () => {
     const el = $(id);
-    data.settings[k] = el.type === 'checkbox' ? el.checked : (k === 'textScale' || k === 'screensaverMinutes' || k === 'radioSaverMinutes' || k === 'glassTransparency' || k === 'remindMinutes' || k === 'nightDim') ? +el.value : el.value;
+    data.settings[k] = el.type === 'checkbox' ? el.checked : (k === 'textScale' || k === 'screensaverMinutes' || k === 'radioSaverMinutes' || k === 'glassTransparency' || k === 'remindMinutes' || k === 'nightDim' || k === 'marqueeSpeed') ? +el.value : el.value;
     changed(); if (k === 'name') showName(); showGlass(); $('nightDimVal').textContent = $('sNightDim').value + '%';
   });
 }
@@ -1183,6 +1202,40 @@ function showBg(){
 }
 $('sBgType').addEventListener('input', () => { data.settings.background.type = $('sBgType').value; showBg(); changed(); });
 $('sBgTopic').addEventListener('input', () => { data.settings.background.topic = $('sBgTopic').value; changed(); });
+async function renderPhotoIcons(){
+  let j;
+  try { j = await api('GET', null, '/api/photoicons'); } catch (e) { $('photoIconList').textContent = ''; return; }
+  const ok = u => /^https:\/\/unsplash\.com\//.test(u || '');
+  const items = (j.items || []).sort((a, b) => (a.word || '').localeCompare(b.word || ''));
+  $('photoIconList').innerHTML = (j.key ? '' : '<p class="hint">Let op: nog geen Unsplash-sleutel ingesteld. <a href="#" data-go="keys">Invullen bij Koppelingen</a></p>')
+    + (items.length ? items.map(x => `<div class="piRow" data-w="${esc(x.word || x.key)}">
+        ${x.file ? `<img src="${esc(pictoUrl(x.file))}" alt="">` : '<span class="piEmpty">' + (x.none ? 'niets gevonden' : 'zoeken…') + '</span>'}
+        <b>${esc(x.word || x.key)}</b>
+        <input type="text" value="${esc(x.query || '')}" maxlength="80" aria-label="Zoekwoord">
+        <button data-a="query">Zoek</button><button data-a="next">Andere foto</button>
+        <small>${x.credit ? 'Foto: ' + (ok(x.creditUrl) ? `<a href="${esc(x.creditUrl)}" target="_blank" rel="noopener">${esc(x.credit)}</a>` : esc(x.credit)) + (ok(x.photoUrl) ? ` (<a href="${esc(x.photoUrl)}" target="_blank" rel="noopener">Unsplash</a>)` : '') : ''}</small>
+      </div>`).join('') : '<p class="hint">Nog geen foto\'s. Zet de schakelaar aan en druk op Opslaan; de foto\'s verschijnen vanzelf.</p>');
+}
+$('photoIconList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const row = b.closest('.piRow');
+  try {
+    await api('POST', {word: row.dataset.w, action: b.dataset.a, query: row.querySelector('input').value}, '/api/photoicons');
+    b.textContent = 'Bezig…'; setTimeout(renderPhotoIcons, 4000);
+  } catch (err) { alert(err.message); }
+});
+$('photoIconsReload').onclick = renderPhotoIcons;
+$('photoIconsClear').onclick = async () => {
+  if (!confirm('Alle foto\'s bij de iconen weggooien en opnieuw zoeken?')) return;
+  try { await api('POST', {action: 'clear'}, '/api/photoicons'); renderPhotoIcons(); } catch (e) { alert(e.message); }
+};
+function showMarquee(){
+  const v = +$('sMarqueeSpeed').value;
+  $('marqueeVal').textContent = v <= 50 ? 'rustig' : v <= 100 ? 'gewoon' : v <= 150 ? 'vlot' : 'snel';
+  $('sMarqueeSpeed').disabled = !$('sMarquee').checked;
+}
+$('sMarqueeSpeed').addEventListener('input', showMarquee);
+$('sMarquee').addEventListener('input', showMarquee);
 $('tilePhotoNow').onclick = async () => {
   if (dirty) { alert('Druk eerst op Opslaan.'); return; }
   if (!$('sTilePhotos').checked) { alert('Zet eerst "Foto in plaats van icoon" aan en druk op Opslaan.'); return; }
@@ -1379,7 +1432,7 @@ $('modeSimple').classList.toggle('on', simple); $('modeFull').classList.toggle('
 
 // ---------- Zoeken naar een instelling ----------
 const TAB_WORDS = {agenda: 'mededelingen activiteiten planning week', food: 'eten menu diner verjaardag feest', board: 'bericht melding praatkaart',
-  tiles: 'tegels startscherm foto icoon volgorde', top: 'klok datum nieuws bovenbalk', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
+  tiles: 'tegels startscherm foto icoon volgorde unsplash', top: 'klok datum nieuws bovenbalk lichtkrant', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
   links: 'website link', relax: 'ontspanning favorieten muziek meezingen verhalen spelletjes', travel: 'bus trein halte station verkeer ov ns',
   look: 'thema achtergrond kleur glas unsplash seizoen versiering', read: 'tekst groot contrast knoppen slechtziend', speech: 'voorlezen spraak microfoon herinnering stem',
   saver: 'screensaver nacht dimmen fotoalbum', kiosks: 'status live meerdere kopiëren versie', keys: 'sleutel unsplash google agenda ns koppelen ical',
