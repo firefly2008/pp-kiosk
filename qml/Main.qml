@@ -319,7 +319,7 @@ Rectangle {
             Rectangle {
                 id: musicChip
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.radioRow >= 0 || (root.daypartStation !== "" && !root.calm)
+                visible: root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== "")
                 width: musicRow.implicitWidth + 48 * root.s
                 height: 88 * root.f * root.big
                 radius: height / 2
@@ -363,7 +363,7 @@ Rectangle {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
-                            text: root.radioRow >= 0 ? root.radioName : root.daypartStation
+                            text: root.radioRow >= 0 ? root.radioName : root.chipStation
                             font.pixelSize: 32 * root.f; font.bold: true
                             color: root.radioRow >= 0 || root.contrast ? "#FFFFFF" : root.green
                             elide: Text.ElideRight
@@ -381,7 +381,7 @@ Rectangle {
                     gesturePolicy: TapHandler.ReleaseWithinBounds   // knop: tik gaat niet door naar wat eronder ligt
                     id: musicTap
                     onTapped: {
-                        if (root.radioRow >= 0) root.stopRadio(); else root.playDaypart()
+                        if (root.radioRow >= 0) root.stopRadio(); else root.playChip()
                         console.info("Music chip tapped")
                     }
                 }
@@ -1336,6 +1336,12 @@ Rectangle {
                 const before = board.lastAlert.status
                 board.ack(id, "Rooktest")
                 console.info("V016: calm " + root.calm + " news " + root.showNews + " alert " + before + " seen " + (board.lastAlert.seenBy === "Rooktest"))
+            } else if (selfTest === "v017") {
+                agenda.setTestSetting("calm", true)
+                const chip = root.showRadioButton && root.chipStation !== ""
+                agenda.setTestSetting("radioButton", false)
+                const hidden = !(root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== ""))
+                console.info("V017: calm " + root.calm + " chip " + chip + " radio " + (root.radioRow >= 0 ? "on" : "off") + " hidden " + hidden + " station " + root.chipStation)
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1923,6 +1929,20 @@ Rectangle {
         return false
     }
     readonly property string daypartNow: agenda.daypart
+    // Radioknop op het startscherm: eigen instelling (Beheer › Startscherm), los van het rustige startscherm.
+    // Zonder zender voor dit dagdeel (of 's nachts) de eerste zender uit de lijst.
+    readonly property bool showRadioButton: cfg.radioButton !== false
+    readonly property string chipStation: {
+        if (daypartStation !== "" && radio.isStation(radio.rowOfName(daypartStation))) return daypartStation
+        for (let r = 0; r < radio.count; ++r) if (radio.isStation(r)) return radio.nameAt(r)
+        return ""
+    }
+    function playChip() {
+        const row = chipStation !== "" ? radio.rowOfName(chipStation) : -1
+        if (row >= 0 && radio.isStation(row)) return playRadio(row)
+        console.info("Music chip: no station")
+        return false
+    }
     // Bij het opstarten de radio niet vanzelf aanzetten (beheer: Radio aan bij opstarten)
     property bool musicReady: false
     Timer {
