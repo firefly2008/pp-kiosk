@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Alle iconen als foto: nieuwe schakelaar (Scherm & thema › Startscherm). Bij elke activiteit (NU, STRAKS, Mijn dag), het eten, het weer en het seizoen zoekt de kiosk een passende foto op Unsplash en houdt die vast.",
+      "Beheer: lijst met alle foto's bij de iconen. Per woord een beter zoekwoord typen of \"Andere foto\" kiezen, met de fotograaf als link. De fotografen staan ook in het Unsplash-overzicht op het scherm."
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-02",
     "notes": [
