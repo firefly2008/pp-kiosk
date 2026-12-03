@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Praatkaart: bij \"Ik heb pijn\", \"Help!\" en de andere hulpkaarten krijgt de begeleiding een pushbericht op de telefoon (gratis app ntfy, instellen bij Beheer › Koppelingen). Met \"Ik kom eraan\" in dat bericht of op de beheerpagina ziet de cliënt op het scherm: \"Gezien. Er komt iemand.\"",
+      "Zonder telefoonmelding belooft het scherm niets meer: dan staat er \"Roep of zoek een begeleider\".",
+      "Beheerpagina: rood getal bij Vandaag & week en Berichten zolang een melding open staat, met piepje en (als je dat toestaat) een browsermelding.",
+      "Rustig startscherm: alleen klok, NU, STRAKS, eten, Mijn dag en de tegels. Standaard op nieuwe kiosken, aan of uit bij Startscherm › Tegels.",
+      "Grotere tekst op afstand: geen tekst op het startscherm kleiner dan 28 punten, donkerder grijs. STRAKS toont alleen \"om 12:00\". De tegel Snelkoppelingen heet op het scherm \"Websites\".",
+      "Menubord en PowerPoint in de screensaver worden niet meer ingezoomd of bijgesneden: het gerecht en de tijd staan er altijd helemaal.",
+      "Kijk & luister: zonder logo staat de naam groot op de tegel (niet meer alleen een letter). Logo's worden opnieuw opgehaald als er eerst geen internet was. Knop \"Meer ↓\" als er meer tegels zijn.",
+      "Nieuwe kiosk: bij Kijk & luister staan alleen gratis diensten aan (NPO Start, NOS, YouTube, KIJK, Omroep MAX). Netflix en andere zet je aan in het beheer."
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-03",
     "notes": [

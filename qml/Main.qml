@@ -44,7 +44,7 @@ Rectangle {
     readonly property string bgPhoto: bgType === "photo" || bgType === "daily" ? (cfg.backgroundUrl || "") : ""
     readonly property real f: s * (cfg.textScale || 1)          // tekstgrootte (grote-tekst-stand)
     readonly property color ink: contrast ? "#FFFFFF" : glass ? "#FFFFFF" : adult ? "#1E2A3A" : "#1F2A44"
-    readonly property color soft: contrast ? "#FFE14D" : glass ? "#C3CAE0" : adult ? "#55606E" : "#5B6478"
+    readonly property color soft: contrast ? "#FFE14D" : glass ? "#C3CAE0" : adult ? "#4A5462" : "#4A5266"
     readonly property color green: contrast ? "#7CFC9A" : glass ? "#8BE9C0" : adult ? "#4F6E5B" : "#2E8B57"
     readonly property color card: contrast ? "#000000" : glass ? Qt.rgba(1, 1, 1, glassAlpha) : adult ? "#FBF9F5" : "#FFFFFF"
     readonly property color line: contrast ? "#FFFFFF" : glass ? "#40FFFFFF" : adult ? "#22000000" : "#14000000"
@@ -319,7 +319,7 @@ Rectangle {
             Rectangle {
                 id: musicChip
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.radioRow >= 0 || root.daypartStation !== ""
+                visible: root.radioRow >= 0 || (root.daypartStation !== "" && !root.calm)
                 width: musicRow.implicitWidth + 48 * root.s
                 height: 88 * root.f * root.big
                 radius: height / 2
@@ -371,8 +371,8 @@ Rectangle {
                         }
                         // Duidelijk wat een tik doet
                         Text {
-                            text: root.radioRow >= 0 ? "speelt · tik = stop" : "tik = aanzetten"
-                            font.pixelSize: 22 * root.f
+                            text: root.radioRow >= 0 ? "tik = stop" : "tik = aan"
+                            font.pixelSize: 28 * root.f
                             color: root.radioRow >= 0 || root.contrast ? "#DDF5E6" : root.soft
                         }
                     }
@@ -407,7 +407,7 @@ Rectangle {
                 Text {
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 * root.f }
                     text: Math.round(root.radioVolume * 100) + "%"
-                    font.pixelSize: 18 * root.f; font.bold: true
+                    font.pixelSize: 24 * root.f; font.bold: true
                     color: root.contrast || root.glass ? "#FFFFFF" : root.green
                 }
                 TapHandler {
@@ -459,7 +459,7 @@ Rectangle {
     // ---------- Mededelingen en nieuws (wisselen om de 9 seconden) ----------
     readonly property var tickerItems: {
         const out = agenda.messages.map(m => ({ kind: "message", title: m, time: "" }))
-        if (root.cfg.news !== false)
+        if (root.showNews)
             for (const h of news.headlines) out.push({ kind: "news", title: h.title, time: h.time })
         return out
     }
@@ -473,7 +473,10 @@ Rectangle {
     }
     readonly property var tickerItem: tickerItems.length > 0 ? tickerItems[tickerIndex % tickerItems.length] : null
     // Lichtkrant: alle koppen (en mededelingen) lopen achter elkaar voorbij
-    readonly property bool marquee: cfg.news !== false && cfg.newsMarquee !== false && cfg.marqueeMode !== "wissel" && news.headlines.length > 0
+    // Rustig startscherm (standaard op nieuwe kiosken): geen nieuws, geen radioknop (tenzij er muziek speelt), geen versiering
+    readonly property bool calm: cfg.calm === true
+    readonly property bool showNews: cfg.news !== false && !calm
+    readonly property bool marquee: showNews && cfg.newsMarquee !== false && cfg.marqueeMode !== "wissel" && news.headlines.length > 0
     Timer {
         interval: Math.max(4, root.cfg.marqueeSeconds || 9) * 1000; repeat: true; running: root.tickerItems.length > 1 && !root.marquee
         onTriggered: tickerFade.restart()
@@ -618,7 +621,7 @@ Rectangle {
                 // Hele kop tonen: lange koppen op twee regels en zo nodig iets kleiner
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.WordWrap; maximumLineCount: 2
-                fontSizeMode: Text.Fit; minimumPixelSize: 22 * root.f
+                fontSizeMode: Text.Fit; minimumPixelSize: 30 * root.f
                 elide: Text.ElideRight
             }
             Text {
@@ -753,7 +756,7 @@ Rectangle {
     // ---------- Seizoensthema: rustig vallende blaadjes, sneeuw of bloemen ----------
     SeasonDecor {
         anchors.fill: parent
-        visible: root.cfg.seasonDecor === true && root.page === "home" && !root.contrast && !root.night
+        visible: root.cfg.seasonDecor === true && !root.calm && root.page === "home" && !root.contrast && !root.night
         theme: {
             const m = root.now.getMonth() + 1, d = root.now.getDate()
             if (m === 11 && d >= 14 || m === 12 && d <= 5) return "sinterklaas"
@@ -912,8 +915,9 @@ Rectangle {
                     Column {
                         Layout.fillWidth: true
                         Text {
-                            text: "STRAKS  " + (root.next ? root.next.start + "  " + root.untilText(root.next) : "")
-                            font.pixelSize: 28 * root.f; font.bold: true; color: root.soft
+                            // Alleen de begintijd, groot: hoe lang het nog duurt staat al bij NU
+                            text: "STRAKS  " + (root.next ? "om " + root.next.start : "")
+                            font.pixelSize: 34 * root.f; font.bold: true; color: root.soft
                             width: parent.width; elide: Text.ElideRight
                         }
                         Text {
@@ -924,7 +928,7 @@ Rectangle {
                             verticalAlignment: Text.AlignVCenter
                             // Hele titel tonen: zo nodig op twee regels en iets kleiner
                             wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
-                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 24 * root.f
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 34 * root.f
                             elide: Text.ElideRight
                         }
                     }
@@ -953,7 +957,7 @@ Rectangle {
                         Layout.fillWidth: true
                         Text {
                             text: "VANDAAG ETEN"
-                            font.pixelSize: 28 * root.f; font.bold: true; color: root.soft
+                            font.pixelSize: 34 * root.f; font.bold: true; color: root.soft
                         }
                         Text {
                             width: parent.width
@@ -962,7 +966,7 @@ Rectangle {
                             font.pixelSize: 38 * root.f; font.bold: true; color: root.ink
                             verticalAlignment: Text.AlignVCenter
                             wrapMode: Text.WordWrap; maximumLineCount: root.fullText ? 3 : 2; elide: Text.ElideRight
-                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 20 * root.f
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 30 * root.f
                         }
                     }
                 }
@@ -981,7 +985,7 @@ Rectangle {
                     model: [
                         { title: "Presentaties", icon: "🖼️", line: "presentaties", tint: "#5DA9E9", calm: "#4D6A86", page: "presentations" },
                         { title: "Kijk & luister", icon: "🎧", line: "stream", tint: "#6CC28B", calm: "#5E7D6A", page: "stream" },
-                        { title: "Snelkoppelingen", icon: "⭐", line: "snelkoppelingen", tint: "#E97A6B", calm: "#A0745E", page: "shortcuts" },
+                        { title: "Websites", icon: "⭐", line: "snelkoppelingen", tint: "#E97A6B", calm: "#A0745E", page: "shortcuts" },
                         { title: "Spelletjes", icon: "🧩", line: "spelletjes", tint: "#B48AD6", calm: "#6E6684", page: "games" },
                         { title: "Ontspanning", icon: "🌿", line: "", tint: "#E9A23B", calm: "#8A7350", page: "relax" },
                         { title: "Praatkaart", icon: "🗨️", line: "", tint: "#D6457A", calm: "#8A5A6E", page: "talk" },
@@ -1041,7 +1045,7 @@ Rectangle {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: modelData.title
                                 font.pixelSize: 36 * root.f; font.bold: true; color: "#FFFFFF"
-                                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20 * root.s
+                                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 30 * root.f
                             }
                         }
                         TapHandler {
@@ -1125,7 +1129,7 @@ Rectangle {
                             verticalAlignment: Text.AlignVCenter
                             // Hele titel tonen: zo nodig op twee regels en iets kleiner
                             wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
-                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 22 * root.f
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 30 * root.f
                             elide: Text.ElideRight
                         }
                         Text {
@@ -1215,7 +1219,7 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
                         text: "Of log in met de vaste inlognaam en het wachtwoord (in te stellen op de beheerpagina: Beheer › Toegang & back-up)."
-                        font.pixelSize: 26 * root.s; color: adminCard.soft
+                        font.pixelSize: 28 * root.s; color: adminCard.soft
                     }
                     Row {
                         Layout.topMargin: 16 * root.s
@@ -1323,6 +1327,13 @@ Rectangle {
                 agenda.setTestSetting("marqueeMode", "wissel")
                 console.info("V015: radio " + (root.radioRow >= 0 ? "on" : "off") + " photoIcons " + photoIcons.enabled + " left " + root.leftText(root.current)
                              + " marquee " + root.marquee + " ticker " + root.tickerItems.length + " helloFits " + (helloText.width <= header.textRoom + 1))
+            } else if (selfTest === "v016") {
+                news.loadSample()
+                agenda.setTestSetting("calm", true)
+                const id = board.alert("🆘 Help!", true)
+                const before = board.lastAlert.status
+                board.ack(id, "Rooktest")
+                console.info("V016: calm " + root.calm + " news " + root.showNews + " alert " + before + " seen " + (board.lastAlert.seenBy === "Rooktest"))
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1750,6 +1761,13 @@ Rectangle {
                     root.page = "home"
                 }
             }
+        }
+    }
+    // Praatkaart-melding gezien terwijl de cliënt al ergens anders is: groot bericht op het scherm
+    Connections {
+        target: board
+        function onAcked(text, by) {
+            if (root.page !== "talk") board.post("✓ Je melding is gezien. Er komt iemand.\n" + text.replace(/^\S+\s+/, ""), by || "Begeleiding")
         }
     }
     Connections {

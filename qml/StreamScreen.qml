@@ -18,7 +18,7 @@ Rectangle {
     GlassBackground { anchors.fill: parent; visible: page.glass }
 
     readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
-    readonly property color soft: glass ? "#C3CAE0" : "#5B6478"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
     property string section: "video"
 
     readonly property var sections: [
@@ -97,7 +97,10 @@ Rectangle {
     // ---------- Tegels ----------
     GridView {
         id: grid
-        anchors { left: parent.left; right: parent.right; top: tabs.bottom; bottom: nowPlaying.visible ? nowPlaying.top : parent.bottom; margins: 40 * page.s; topMargin: 32 * page.s }
+        anchors { left: parent.left; right: parent.right; top: tabs.bottom; bottom: nowPlaying.visible ? nowPlaying.top : parent.bottom; margins: 40 * page.s; topMargin: 32 * page.s
+                  bottomMargin: overflow ? 140 * page.s : 40 * page.s }
+        // Passen niet alle tegels? Dan onderaan ruimte voor de knop "Meer" (cellHeight hangt alleen van de breedte af)
+        readonly property bool overflow: Math.ceil(count / columns) * cellHeight > page.height - tabs.y - tabs.height - 72 * page.s - (nowPlaying.visible ? nowPlaying.height + 40 * page.s : 40 * page.s)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         readonly property int columns: 5
@@ -131,13 +134,20 @@ Rectangle {
                     asynchronous: true
                     sourceSize.width: 256
                 }
+                // Nog geen logo (bijvoorbeeld nog geen internet gehad): de naam groot in het midden,
+                // zodat NPO Start en Netflix niet allebei een "N" zijn
                 Text {
-                    anchors.centerIn: logo
+                    anchors { fill: parent; margins: 18 * page.s }
                     visible: logo.status !== Image.Ready
-                    text: name.charAt(0)
-                    font.pixelSize: parent.height * 0.32; font.bold: true; color: "#FFFFFF"
+                    text: (playing ? "▶ " : "") + name
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap; maximumLineCount: 2
+                    font.pixelSize: 54 * page.s; font.bold: true; color: "#FFFFFF"
+                    fontSizeMode: Text.Fit; minimumPixelSize: 34 * page.s
+                    style: Text.Raised; styleColor: "#40000000"
                 }
                 Text {
+                    visible: logo.status === Image.Ready
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 * page.s }
                     horizontalAlignment: Text.AlignHCenter
                     text: (playing ? "▶ " : "") + name
@@ -147,6 +157,24 @@ Rectangle {
                 }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; id: tileTap; onTapped: page.open(page.current.model, index) }
             }
+        }
+    }
+
+    // Er staan meer tegels onder de rand: duidelijke knop "Meer" (tik = een rij verder)
+    Rectangle {
+        id: moreHint
+        visible: grid.overflow
+        opacity: grid.atYEnd ? 0.35 : 1
+        anchors { horizontalCenter: grid.horizontalCenter; top: grid.bottom; topMargin: 24 * page.s }
+        width: moreText.implicitWidth + 72 * page.s; height: 88 * page.s
+        radius: height / 2
+        color: moreTap.pressed ? "#000000" : "#E61F2A44"
+        border.color: "#FFFFFF"; border.width: 3 * page.s
+        Text { id: moreText; anchors.centerIn: parent; text: "Meer  ↓"; font.pixelSize: 42 * page.s; font.bold: true; color: "#FFFFFF" }
+        TapHandler {
+            id: moreTap
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: grid.contentY = Math.min(grid.contentY + grid.cellHeight, grid.contentHeight - grid.height + grid.originY)
         }
     }
 

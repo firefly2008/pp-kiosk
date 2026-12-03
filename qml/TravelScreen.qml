@@ -131,7 +131,7 @@ Rectangle {
             anchors { right: parent.right; bottom: parent.bottom; margins: 20 * page.s }
             visible: transit.departures.length > 0 && transit.status !== ""
             text: transit.status
-            font.pixelSize: 26 * page.s; color: "#FF8A80"
+            font.pixelSize: 30 * page.s; color: "#FF8A80"
         }
     }
     Component.onCompleted: console.info("Travel screen opened")

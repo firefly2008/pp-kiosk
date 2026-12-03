@@ -17,7 +17,7 @@ Rectangle {
     readonly property color lineColor: glass ? "#40FFFFFF" : "#14000000"
     GlassBackground { anchors.fill: parent; visible: page.glass }
 
-    readonly property color soft: glass ? "#C3CAE0" : "#5B6478"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
     readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
     readonly property string emojiFont: Qt.platform.os === "windows" ? "Segoe UI Emoji" : "Noto Color Emoji"
 

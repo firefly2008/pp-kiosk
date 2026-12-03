@@ -125,6 +125,9 @@ progress{width:100%;height:16px}
 .rrow input.icon{text-align:center;font-size:22px}
 .bmsg{padding:10px 12px;border:1px solid var(--lijn);border-radius:10px;margin:6px 0;background:#fff}
 .bmsg.alert{background:#FDECEA;border-color:#F5B7B1}
+.bmsg.alert.seen{background:#fff;border-color:var(--lijn)}
+.bmsg .seenbtn{margin-left:8px}
+.nbadge{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 6px;border-radius:11px;background:#D93025;color:#fff;font-size:13px;font-weight:700;text-align:center;margin-left:6px;vertical-align:middle}
 .pickres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pickres button{font-size:15px;min-height:40px}
 .remote{background:#FFF4CC;border:1px solid #F6C85F;border-radius:12px;padding:10px 14px;margin-bottom:12px}
@@ -234,7 +237,7 @@ a{color:var(--groen)}
 </div>
 
 <nav class="cats" id="cats" hidden>
-  <button data-cat="vandaag" class="on"><span class="ci">📅</span><span class="cn">Vandaag &amp; week</span></button>
+  <button data-cat="vandaag" class="on"><span class="ci">📅</span><span class="cn">Vandaag &amp; week</span><span class="nbadge" id="catBadge" hidden></span></button>
   <button data-cat="start"><span class="ci">🏠</span><span class="cn">Startscherm</span></button>
   <button data-cat="inhoud"><span class="ci">🎬</span><span class="cn">Inhoud</span></button>
   <button data-cat="uiterlijk"><span class="ci">🎨</span><span class="cn">Uiterlijk &amp; hulp</span></button>
@@ -243,7 +246,7 @@ a{color:var(--groen)}
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="agenda" data-cat="vandaag" class="on">Dagplanning</button>
   <button data-tab="food" data-cat="vandaag">Eten &amp; feest</button>
-  <button data-tab="board" data-cat="vandaag">Berichten</button>
+  <button data-tab="board" data-cat="vandaag">Berichten<span class="nbadge" id="boardBadge" hidden></span></button>
   <button data-tab="tiles" data-cat="start">Tegels</button>
   <button data-tab="top" data-cat="start">Klok &amp; bovenbalk</button>
   <button data-tab="pres" data-cat="inhoud">Presentaties</button>
@@ -319,7 +322,7 @@ a{color:var(--groen)}
  <section id="tab-board" hidden>
   <h2>Berichten naar het scherm</h2>
   <div class="card">
-    <p class="hint">Stuur een kort bericht naar het scherm. Het blijft groot in beeld tot iemand op "Gelezen" tikt; hieronder zie je wanneer. Meldingen van de praatkaart staan hier ook (🔔). Deze pagina kijkt elke 15 tellen of er iets nieuws is.</p>
+    <p class="hint">Stuur een kort bericht naar het scherm. Het blijft groot in beeld tot iemand op "Gelezen" tikt; hieronder zie je wanneer. Meldingen van de praatkaart staan hier ook (🔔). Tik bij een melding op <b>Ik kom eraan</b>: dan ziet de cliënt op het scherm dat de melding gezien is. Zolang deze beheerpagina open staat, kijkt hij elke 10 tellen of er een melding is, met een rood getal, een piepje en (als je dat toestaat) een melding van de browser.</p>
     <div class="usearch"><input type="text" id="boardFrom" maxlength="40" placeholder="Van (je naam)" style="max-width:200px"><input type="text" id="boardText" maxlength="300" placeholder="Bijvoorbeeld: Om 15:00 komt je zus op bezoek!"><button id="boardSend" class="primary">Versturen</button></div>
     <div id="boardList"></div>
     <p><button id="boardClear">Lijst leegmaken</button></p>
@@ -328,6 +331,8 @@ a{color:var(--groen)}
     <span>Meldingen van de praatkaart</span>
     <div>
       <label class="toggle"><input type="checkbox" id="sTalkAlert"> Bij pijn, niet goed voelen, wc, "kun je even komen" en help: melding hierboven, met een piepje</label>
+      <p class="hint" id="pushHint"></p>
+      <p><button id="notifyAsk">🔔 Browsermeldingen op dit apparaat aanzetten</button></p>
       <p class="hint">De tegel Praatkaart zelf zet je aan bij <a href="#" data-go="tiles">Startscherm › Tegels</a>.</p>
     </div>
   </div>
@@ -335,12 +340,20 @@ a{color:var(--groen)}
 
  <!-- ===================== Startscherm ===================== -->
  <section id="tab-tiles" hidden>
+  <h2>Rustig of uitgebreid</h2>
+  <div class="card set">
+    <span>Startscherm</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sCalm"> <b>Rustig startscherm</b>: alleen klok, NU, STRAKS, eten, Mijn dag en de tegels</label>
+      <p class="hint">Minder prikkels: geen nieuws, geen radioknop (alleen als er muziek speelt) en geen seizoensversiering. Goed voor cliënten die snel overprikkeld raken. Staat aan op nieuwe kiosken. Zet het uit als je nieuws of de radioknop wél wilt.</p>
+    </div>
+  </div>
   <h2>Tegels op het startscherm</h2>
   <p class="hint">Vink aan welke tegels er staan. Met ↑ en ↓ zet je ze in de volgorde die je wilt. Elke kiosk heeft eigen tegels: kies bovenaan welke kiosk je beheert.</p>
   <div class="card" id="tileList">
     <div class="tile" data-page="presentations"><span class="ti">🖼️</span><label class="toggle"><input type="checkbox" id="sTilePres"> <b>Presentaties</b> <span class="hint">PowerPoints, foto's en het menu van de week</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="stream"><span class="ti">🎧</span><label class="toggle"><input type="checkbox" id="sTileStream"> <b>Kijk &amp; luister</b> <span class="hint">tv, radio, podcasts en muziek</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
-    <div class="tile" data-page="shortcuts"><span class="ti">⭐</span><label class="toggle"><input type="checkbox" id="sTileLinks"> <b>Snelkoppelingen</b> <span class="hint">grote knoppen naar websites</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
+    <div class="tile" data-page="shortcuts"><span class="ti">⭐</span><label class="toggle"><input type="checkbox" id="sTileLinks"> <b>Snelkoppelingen</b> <span class="hint">grote knoppen naar websites (op het scherm heet de tegel "Websites")</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="games"><span class="ti">🧩</span><label class="toggle"><input type="checkbox" id="sGames"> <b>Spelletjes</b> <span class="hint">memory, puzzel, quiz, woordzoeker, sudoku, kleuren</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="relax"><span class="ti">🌿</span><label class="toggle"><input type="checkbox" id="sRelax"> <b>Ontspanning</b> <span class="hint">ademhalen, natuurgeluiden, stoelgym, mijn muziek, meezingen, verhalen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="talk"><span class="ti">🗨️</span><label class="toggle"><input type="checkbox" id="sTalkTile"> <b>Praatkaart</b> <span class="hint">grote plaatjes zoals "Ik wil drinken" en "Ik heb pijn"</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
@@ -382,7 +395,7 @@ a{color:var(--groen)}
 
     <span>Nieuws</span>
     <div>
-      <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm</label>
+      <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm <span class="hint">(niet bij een <a href="#" data-go="tiles">rustig startscherm</a>)</span></label>
       <label style="display:block;margin-top:6px">Hoe de koppen verschijnen
         <select id="sMarqueeMode"><option value="lopend">Lichtkrant: alle koppen lopen achter elkaar voorbij</option><option value="wissel">Rustig: één kop tegelijk, wisselt per kop</option></select></label>
       <label id="marqueeSpeedBox" style="display:block;margin-top:6px">Snelheid van de lichtkrant: <b id="marqueeVal"></b>
@@ -647,6 +660,18 @@ a{color:var(--groen)}
   </div>
 
   <div class="card">
+    <h3>📱 Telefoonmelding praatkaart (ntfy) <span class="kstate" id="pushState"></span></h3>
+    <p class="hint">Tikt een cliënt op de praatkaart op "Ik heb pijn" of "Help!", dan krijgt de begeleiding meteen een pushbericht op de telefoon, ook als niemand de beheerpagina open heeft. Met <b>Ik kom eraan</b> in dat bericht ziet de cliënt op het scherm dat er iemand komt (werkt als de telefoon op hetzelfde wifi zit). Gratis, zonder account. Zonder dit zegt het scherm: "Roep of zoek een begeleider."</p>
+    <ol class="steps">
+      <li>Zet de gratis app <b>ntfy</b> op de telefoon(s) van de begeleiding (App Store of Google Play).</li>
+      <li>Verzin een geheime naam die niemand kan raden, bijvoorbeeld <code id="pushSuggest">zorg-x7k2-linde</code>. Tik in de app op <b>+</b> en abonneer op die naam.</li>
+      <li>Vul hieronder het adres in: <b>https://ntfy.sh/</b> met de geheime naam erachter. Klik op Opslaan en daarna op Test.</li>
+    </ol>
+    <div class="usearch"><input type="password" id="pushUrl" autocomplete="off" placeholder="https://ntfy.sh/je-geheime-naam"><button id="pushSave" class="primary">Opslaan</button><button id="pushTest">Test</button><button id="pushOff" class="danger">Uitzetten</button></div>
+    <p id="pushInfo" class="hint"></p>
+  </div>
+
+  <div class="card">
     <h3>📅 Google Agenda <span class="kstate" id="gcalState"></span></h3>
     <p class="hint">Afspraken uit Google Agenda komen vanzelf in de dagplanning, met een 📅. Ze worden elk kwartier opgehaald en blijven zichtbaar als het internet even weg is. Afspraken voor de hele dag komen bij de mededelingen. Andere agenda's met een agendalink (iCal) werken ook.</p>
     <ol class="steps">
@@ -839,6 +864,7 @@ async function start(){
     $('topbar').hidden = false;
     render(); renderFood(); renderScreen(); loadPictos(); loadWeek();
     clearDirty(); showTab(tab); showWho(); maybeWizard();
+    clearInterval(boardTimer); boardSeen = null; loadBoard(); boardTimer = setInterval(loadBoard, 10000);
   } catch (e) {
     if (base) { alert(e.message); switchTarget(''); return; }
     $('login').hidden = false; $('app').hidden = true; $('bar').hidden = true; $('tabs').hidden = true; $('cats').hidden = true; $('topbar').hidden = true;
@@ -1060,9 +1086,9 @@ $('addSpecial').onclick = () => { data.special.push({title: '', date: '', icon: 
 
 // ---------- Scherm ----------
 const S = {sName: 'name', sSpeak: 'speak', sChime: 'chime', sScale: 'textScale', sContrast: 'contrast', sSaver: 'screensaverMinutes', sRadioSaver: 'radioSaverMinutes',
-           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarqueeMode: 'marqueeMode', sMarqueeSpeed: 'marqueeSpeed', sMarqueeSeconds: 'marqueeSeconds', sRadioAtStart: 'radioAtStart', sNowLeft: 'nowLeft', sFullText: 'fullText', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
+           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarqueeMode: 'marqueeMode', sMarqueeSpeed: 'marqueeSpeed', sMarqueeSeconds: 'marqueeSeconds', sRadioAtStart: 'radioAtStart', sNowLeft: 'nowLeft', sFullText: 'fullText', sCalm: 'calm', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
 async function renderScreen(){
-  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, marqueeMode: 'lopend', marqueeSeconds: 9, radioAtStart: false, nowLeft: true, fullText: true, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, marqueeMode: 'lopend', marqueeSeconds: 9, radioAtStart: false, nowLeft: true, fullText: true, calm: false, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
   if (s.newsMarquee === false) { s.marqueeMode = 'wissel'; s.newsMarquee = true; }   // oude schakelaar 'lichtkrant uit' = één kop tegelijk
   try {
     const p = await api('GET', null, '/api/presentations');
@@ -1402,9 +1428,9 @@ function showTab(t){
   if (t === 'system') loadStats();
   if (t === 'access') loadAccess();
   if (t === 'keys') loadKeys();
+  if (t === 'board') loadPushHint();
   if (t === 'travel') loadTravel();
-  clearInterval(boardTimer); boardTimer = null;
-  if (t === 'board') { loadBoard(); boardTimer = setInterval(loadBoard, 15000); }
+  if (t === 'board') loadBoard();
   clearInterval(liveTimer); liveTimer = null;
   if (t === 'kiosks') { renderKiosks(); loadStatus(); liveShot(); liveTimer = setInterval(liveShot, 3000); }
   if (t === 'pres') loadPres();
@@ -1447,10 +1473,10 @@ $('modeSimple').classList.toggle('on', simple); $('modeFull').classList.toggle('
 
 // ---------- Zoeken naar een instelling ----------
 const TAB_WORDS = {agenda: 'mededelingen activiteiten planning week', food: 'eten menu diner verjaardag feest', board: 'bericht melding praatkaart',
-  tiles: 'tegels startscherm foto icoon volgorde unsplash', top: 'klok datum nieuws bovenbalk lichtkrant', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
+  tiles: 'tegels startscherm foto icoon volgorde unsplash rustig prikkels', top: 'klok datum nieuws bovenbalk lichtkrant', pres: 'powerpoint foto pdf uploaden', media: 'radio tv video podcast muziek zender dagdeel',
   links: 'website link', relax: 'ontspanning favorieten muziek meezingen verhalen spelletjes', travel: 'bus trein halte station verkeer ov ns',
   look: 'thema achtergrond kleur glas unsplash seizoen versiering', read: 'tekst groot contrast knoppen slechtziend', speech: 'voorlezen spraak microfoon herinnering stem',
-  saver: 'screensaver nacht dimmen fotoalbum', kiosks: 'status live meerdere kopiëren versie', keys: 'sleutel unsplash google agenda ns koppelen ical',
+  saver: 'screensaver nacht dimmen fotoalbum', kiosks: 'status live meerdere kopiëren versie', keys: 'sleutel unsplash google agenda ns koppelen ical ntfy telefoon push melding',
   access: 'wachtwoord inloggen adres back-up herstel', system: 'naam vastlopen offline internet gebruik statistiek wizard'};
 let findIndex = null;
 function buildFind(){
@@ -1525,6 +1551,8 @@ $('tileList').addEventListener('click', e => {
 function keyPill(id, ok, txt){ const el = $(id); el.textContent = txt; el.className = 'kstate ' + (ok ? 'on' : 'off'); }
 async function loadKeys(){
   uKeyState(); loadGcal();
+  try { const j = await api('GET', null, '/api/alert/push'); keyPill('pushState', j.set, j.set ? '✓ ingesteld' : 'niet ingesteld'); $('pushInfo').textContent = j.set ? 'Meldingen gaan naar ' + j.host + '. Een nieuw adres invullen vervangt het oude.' : ''; } catch (e) {}
+  try { const r = new Uint8Array(4); crypto.getRandomValues(r); $('pushSuggest').textContent = 'zorg-' + Array.from(r, x => x.toString(36).padStart(2, '0')).join('').slice(0, 8); } catch (e) {}
   try { const j = await api('GET', null, '/api/ns/key'); keyPill('nsState', j.set, j.set ? '✓ ingesteld' : 'niet ingesteld'); $('nsKeyInfo').textContent = j.set ? 'Er is een NS-sleutel ingesteld. Een nieuwe plakken vervangt hem.' : ''; } catch (e) {}
 }
 
@@ -1579,14 +1607,32 @@ async function loadBoard(){
   try {
     const j = await api('GET', null, '/api/board');
     const items = j.items.slice().reverse();
+    const ST = {sent: '📱 naar de telefoon gestuurd', failed: '⚠️ telefoonbericht mislukt', sending: 'wordt verstuurd…', local: 'alleen hier (geen telefoonmelding ingesteld)'};
     $('boardList').innerHTML = items.map(m => m.kind === 'alert'
-      ? `<div class="bmsg alert"><b>🔔 ${esc(hhmm(m.time))}</b> Melding van het scherm: <b>${esc(m.text)}</b></div>`
+      ? `<div class="bmsg alert ${m.seenAt ? 'seen' : ''}"><b>🔔 ${esc(hhmm(m.time))}</b> Melding van het scherm: <b>${esc(m.text)}</b> <span class="hint">${esc(ST[m.status] || '')}</span>
+         ${m.seenAt ? `<span class="ok">✓ gezien om ${esc(hhmm(m.seenAt))}${m.seenBy ? ' door ' + esc(m.seenBy) : ''}</span>` : `<button class="primary seenbtn" data-seen="${esc(m.id)}">Ik kom eraan</button>`}</div>`
       : `<div class="bmsg"><b>💬 ${esc(hhmm(m.time))}</b> ${m.from ? esc(m.from) + ': ' : ''}${esc(m.text)} <span class="${m.read ? 'ok' : 'hint'}">${m.read ? '✓ gelezen om ' + esc(hhmm(m.readAt)) : 'nog niet gelezen'}</span></div>`).join('') || '<p class="hint">Nog geen berichten.</p>';
+    const open = j.open || 0;
+    for (const id of ['boardBadge', 'catBadge']) { $(id).hidden = !open; $(id).textContent = open; }
     const lastAlert = items.find(m => m.kind === 'alert');
-    if (boardSeen !== null && lastAlert && lastAlert.id !== boardSeen) { beep(); document.title = '🔔 ' + lastAlert.text; }
+    if (boardSeen !== null && lastAlert && lastAlert.id !== boardSeen && !lastAlert.seenAt) {
+      beep(); setTimeout(beep, 600);
+      document.title = '🔔 ' + lastAlert.text;
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('PP Kiosk: melding van het scherm', {body: lastAlert.text, requireInteraction: true}).onclick = () => { window.focus(); switchTo('board'); }; } catch (e) {}
+    }
+    if (!open) document.title = document.title.replace(/^🔔 .*/, 'PP Kiosk beheer');
     boardSeen = lastAlert ? lastAlert.id : '';
   } catch (e) {}
 }
+$('boardList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-seen]'); if (!b) return;
+  try { await api('POST', {id: b.dataset.seen, by: $('boardFrom').value.trim()}, '/api/board/seen'); loadBoard(); } catch (err) { alert(err.message); }
+});
+async function loadPushHint(){
+  try { const j = await api('GET', null, '/api/alert/push'); $('pushHint').innerHTML = j.set ? '📱 Meldingen gaan ook als pushbericht naar de telefoon (' + esc(j.host) + ').' : '⚠️ Er is nog geen telefoonmelding ingesteld: alleen wie deze pagina open heeft, ziet de melding. Stel het in bij <a href="#" data-go="keys">Beheer › Koppelingen</a>.'; } catch (e) {}
+  $('notifyAsk').hidden = !('Notification' in window) || Notification.permission !== 'default';
+}
+$('notifyAsk').onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} loadPushHint(); };
 function beep(){ try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.value = 0.2; o.start(); setTimeout(() => { o.stop(); a.close(); }, 400); } catch (e) {} }
 try { $('boardFrom').value = localStorage.getItem('ppfrom') || ''; } catch (e) {}
 $('boardSend').onclick = async () => {
@@ -1620,6 +1666,12 @@ for (const kind of ['ov', 'ns']) {
     $(kind + 'Results').innerHTML = ''; showTravel(); changed();
   });
 }
+$('pushSave').onclick = async () => {
+  const url = $('pushUrl').value.trim(); if (!url) return;
+  try { await api('PUT', {url}, '/api/alert/push'); $('pushUrl').value = ''; loadKeys(); $('pushInfo').textContent = 'Opgeslagen. Klik op Test.'; } catch (e) { alert(e.message); }
+};
+$('pushTest').onclick = async () => { $('pushInfo').textContent = 'Bezig…'; try { const j = await api('POST', {}, '/api/alert/push'); $('pushInfo').textContent = j.message; } catch (e) { $('pushInfo').textContent = e.message; } };
+$('pushOff').onclick = async () => { if (!confirm('Telefoonmeldingen uitzetten?')) return; try { await api('PUT', {url: ''}, '/api/alert/push'); loadKeys(); } catch (e) { alert(e.message); } };
 $('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? 'Opgeslagen.' : 'Sleutel verwijderd.'; loadKeys(); } catch (e) { alert(e.message); } };
 
 // ---------- Status van de kiosken ----------
@@ -1889,6 +1941,8 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
 const m = location.hash.match(/c=(\d{6})/);
 try { code = m ? m[1] : (sessionStorage.getItem('ppcode') || ''); if (m) sessionStorage.setItem('ppcode', code); } catch (e) { code = m ? m[1] : ''; }
 if (m) history.replaceState(null, '', '/');
+// Link uit het pushbericht (#board): meteen naar Berichten
+if (location.hash === '#board') { tab = 'board'; history.replaceState(null, '', '/'); }
 start();
 </script>
 </body>

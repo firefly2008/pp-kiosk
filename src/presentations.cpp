@@ -96,6 +96,8 @@ void Presentations::refresh()
         item.insert(QStringLiteral("interval"), qBound(3, info.value(QStringLiteral("interval")).toInt(10), 300));
         // Tekst op de dia uit het weekmenu ("Diner van de dag")
         item.insert(QStringLiteral("menu"), info.value(QStringLiteral("menu")).toBool(false));
+        // Dia's met tekst erin (menubord, PowerPoint, PDF): altijd helemaal tonen, niet inzoomen
+        item.insert(QStringLiteral("text"), info.value(QStringLiteral("auto")).toBool(false) || dir.exists(QStringLiteral("origineel")));
         m_list.append(item);
         m_watcher.addPath(dir.absolutePath());
     }

@@ -19,7 +19,7 @@ Rectangle {
     GlassBackground { anchors.fill: parent; visible: page.glass }
 
     readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
-    readonly property color soft: glass ? "#C3CAE0" : "#5B6478"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
     readonly property string emojiFont: Qt.platform.os === "windows" ? "Segoe UI Emoji" : "Noto Color Emoji"
     property string game: ""          // "", "memory" of "puzzle"
     property bool done: false
