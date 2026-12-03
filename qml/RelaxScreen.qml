@@ -1,5 +1,5 @@
 // Ontspanning: ademhalen, natuurgeluiden, stoelgym, eigen muziek, meezingen, verhalen en dieren live.
-// Altijd in de glasstijl. Links de onderdelen als grote knoppen, rechts het gekozen onderdeel.
+// Zelfde thema als het startscherm. Links de onderdelen als grote knoppen, rechts het gekozen onderdeel.
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
 import QtQuick.Layouts
@@ -7,15 +7,25 @@ import QtMultimedia
 
 Rectangle {
     id: page
-    color: "#0A0F1E"
+    color: glass ? "#0A0F1E" : "#F7F4EE"
+    // Zelfde thema als de rest van de kiosk: Glas = donker met gloed, anders licht
+    readonly property bool glass: agenda.settings.theme === "glas" && agenda.settings.contrast !== true
+    readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
+    readonly property color soft2: glass ? "#E6EAF5" : "#3A4560"
+    readonly property color accent: glass ? "#8BE9C0" : "#2E8B57"
+    readonly property color warn: glass ? "#FF8A80" : "#C0392B"
+    readonly property color pressBg: glass ? "#40FFFFFF" : "#DDE3EA"
+    readonly property color fillBg: glass ? "#26FFFFFF" : "#FFFFFF"
+    readonly property color rowBg: glass ? "#14FFFFFF" : "#F2F4F7"
     required property real s
     required property var home
     property string section: "adem"
     signal back()
 
-    readonly property color glassCard: "#1FFFFFFF"
-    readonly property color glassLine: "#40FFFFFF"
-    readonly property color mint: "#8BE9C0"
+    readonly property color glassCard: glass ? "#1FFFFFFF" : "#FFFFFF"
+    readonly property color glassLine: glass ? "#40FFFFFF" : "#1F000000"
+    readonly property color mint: glass ? "#8BE9C0" : "#2E8B57"
     readonly property string emojiFont: Qt.platform.os === "windows" ? "Segoe UI Emoji" : "Noto Color Emoji"
 
     readonly property var sections: [
@@ -59,9 +69,9 @@ Rectangle {
         implicitHeight: 96 * page.s
         implicitWidth: pillText.implicitWidth + 80 * page.s
         radius: height / 2
-        color: pillTap.pressed ? "#55FFFFFF" : on ? "#662E8B57" : "#26FFFFFF"
+        color: pillTap.pressed ? page.pressBg : on ? "#662E8B57" : page.fillBg
         border.color: on ? page.mint : page.glassLine; border.width: on ? 3 : 2
-        Text { id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 38 * page.s; font.bold: true; color: "#FFFFFF" }
+        Text { id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 38 * page.s; font.bold: true; color: page.ink }
         TapHandler { id: pillTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: pill.hit() }
     }
     component LinkGrid: GridView {
@@ -78,7 +88,7 @@ Rectangle {
             Rectangle {
                 anchors { fill: parent; margins: 12 * page.s }
                 radius: 28 * page.s
-                color: linkTap.pressed ? "#40FFFFFF" : page.glassCard
+                color: linkTap.pressed ? page.pressBg : page.glassCard
                 border.color: page.glassLine; border.width: 2
                 RowLayout {
                     anchors { fill: parent; leftMargin: 28 * page.s; rightMargin: 28 * page.s }
@@ -87,7 +97,7 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true
                         text: modelData.title
-                        font.pixelSize: 38 * page.s; font.bold: true; color: "#FFFFFF"
+                        font.pixelSize: 38 * page.s; font.bold: true; color: page.ink
                         wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                     }
                 }
@@ -99,12 +109,12 @@ Rectangle {
             visible: lg.count === 0
             width: parent.width * 0.8
             horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-            text: "Hier staat nog niets. Voeg links toe op de beheerpagina (Media > Ontspanning)."
-            font.pixelSize: 38 * page.s; color: "#C3CAE0"
+            text: "Hier staat nog niets. Vraag het de begeleiding."
+            font.pixelSize: 38 * page.s; color: page.soft
         }
     }
 
-    GlassBackground { anchors.fill: parent }
+    GlassBackground { anchors.fill: parent; visible: page.glass }
 
     // ---------- Kop ----------
     RowLayout {
@@ -116,7 +126,7 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             text: "Ontspanning"
-            font.pixelSize: 72 * page.s; font.bold: true; color: "#FFFFFF"
+            font.pixelSize: 72 * page.s; font.bold: true; color: page.ink
         }
         // Speelt er een natuurgeluid: altijd zichtbaar, ook in een ander onderdeel
         Pill {
@@ -130,7 +140,7 @@ Rectangle {
     Column {
         id: menu
         anchors { left: parent.left; top: top.bottom; bottom: parent.bottom; margins: 40 * page.s; topMargin: 24 * page.s }
-        width: 420 * page.s
+        width: 470 * page.s
         spacing: 14 * page.s
         Repeater {
             model: page.sections
@@ -140,13 +150,14 @@ Rectangle {
                 width: menu.width
                 height: (menu.height - 6 * menu.spacing) / 7
                 radius: height / 2
-                color: on ? "#662E8B57" : secTap.pressed ? "#40FFFFFF" : page.glassCard
+                color: on ? "#662E8B57" : secTap.pressed ? page.pressBg : page.glassCard
                 border.color: on ? page.mint : page.glassLine; border.width: on ? 3 : 2
                 RowLayout {
                     anchors { fill: parent; leftMargin: 30 * page.s; rightMargin: 24 * page.s }
                     spacing: 20 * page.s
                     Text { text: modelData.icon; font.family: page.emojiFont; font.pixelSize: 50 * page.s }
-                    Text { Layout.fillWidth: true; text: modelData.title; font.pixelSize: 38 * page.s; font.bold: true; color: "#FFFFFF"; elide: Text.ElideRight }
+                    Text { Layout.fillWidth: true; text: modelData.title; font.pixelSize: 38 * page.s; font.bold: true; color: page.ink
+                           fontSizeMode: Text.HorizontalFit; minimumPixelSize: 30 * page.s }   // hele naam, zo nodig iets kleiner
                 }
                 TapHandler { id: secTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: page.choose(modelData.key) }
             }
@@ -206,7 +217,7 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: breath.running
                         text: "Ronde " + (breath.rounds + 1) + " van 10"
-                        font.pixelSize: 34 * page.s; color: "#E6EAF5"
+                        font.pixelSize: 34 * page.s; color: page.soft2
                     }
                 }
             }
@@ -245,7 +256,7 @@ Rectangle {
                         readonly property bool on: nature.playing && nature.key === modelData.key
                         Layout.fillWidth: true; Layout.fillHeight: true
                         radius: 36 * page.s
-                        color: on ? "#662E8B57" : sndTap.pressed ? "#40FFFFFF" : page.glassCard
+                        color: on ? "#662E8B57" : sndTap.pressed ? page.pressBg : page.glassCard
                         border.color: on ? page.mint : page.glassLine; border.width: on ? 4 : 2
                         Column {
                             anchors.centerIn: parent
@@ -259,8 +270,8 @@ Rectangle {
                                     NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }
                                 }
                             }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.title; font.pixelSize: 46 * page.s; font.bold: true; color: "#FFFFFF" }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: on ? "speelt · tik om te stoppen" : "tik om te luisteren"; font.pixelSize: 30 * page.s; color: "#C3CAE0" }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.title; font.pixelSize: 46 * page.s; font.bold: true; color: page.ink }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: on ? "speelt · tik om te stoppen" : "tik om te luisteren"; font.pixelSize: 30 * page.s; color: page.soft }
                         }
                         TapHandler { id: sndTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: on ? nature.stop() : nature.play(modelData.key, modelData.title) }
                     }
@@ -270,7 +281,7 @@ Rectangle {
                 id: sleepRow
                 anchors { left: parent.left; bottom: parent.bottom }
                 spacing: 18 * page.s
-                Text { text: "Stopt vanzelf na:"; font.pixelSize: 36 * page.s; color: "#E6EAF5" }
+                Text { text: "Stopt vanzelf na:"; font.pixelSize: 36 * page.s; color: page.soft2 }
                 Repeater {
                     model: [15, 30, 60]
                     delegate: Pill {
@@ -338,18 +349,18 @@ Rectangle {
                         NumberAnimation { to: -8; duration: 900; easing.type: Easing.InOutSine }
                     }
                 }
-                Text { Layout.alignment: Qt.AlignHCenter; text: gym.cur.title; font.pixelSize: 72 * page.s; font.bold: true; color: "#FFFFFF" }
+                Text { Layout.alignment: Qt.AlignHCenter; text: gym.cur.title; font.pixelSize: 72 * page.s; font.bold: true; color: page.ink }
                 Text {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                    text: gym.cur.text; font.pixelSize: 44 * page.s; color: "#E6EAF5"
+                    text: gym.cur.text; font.pixelSize: 44 * page.s; color: page.soft2
                 }
                 // Hoeveel tijd nog
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22 * page.s
                     radius: height / 2
-                    color: "#26FFFFFF"
+                    color: page.fillBg
                     visible: gym.running
                     Rectangle {
                         width: parent.width * (gym.remaining / Math.max(1, gym.cur.sec)); height: parent.height; radius: height / 2
@@ -386,7 +397,7 @@ Rectangle {
                 Rectangle {
                     anchors { fill: parent; margins: 14 * page.s }
                     radius: 28 * page.s
-                    color: albTap.pressed ? "#40FFFFFF" : page.glassCard
+                    color: albTap.pressed ? page.pressBg : page.glassCard
                     border.color: page.glassLine; border.width: 2
                     clip: true
                     Rectangle {
@@ -408,8 +419,8 @@ Rectangle {
                     }
                     Column {
                         anchors { left: parent.left; right: parent.right; top: cover.bottom; margins: 18 * page.s; topMargin: 10 * page.s }
-                        Text { width: parent.width; text: modelData.title; font.pixelSize: 34 * page.s; font.bold: true; color: "#FFFFFF"; elide: Text.ElideRight }
-                        Text { width: parent.width; text: modelData.artist || ""; font.pixelSize: 28 * page.s; color: "#C3CAE0"; elide: Text.ElideRight }
+                        Text { width: parent.width; text: modelData.title; font.pixelSize: 34 * page.s; font.bold: true; color: page.ink; elide: Text.ElideRight }
+                        Text { width: parent.width; text: modelData.artist || ""; font.pixelSize: 28 * page.s; color: page.soft; elide: Text.ElideRight }
                     }
                     TapHandler {
                         id: albTap
@@ -423,8 +434,8 @@ Rectangle {
                 visible: albums.count === 0
                 width: parent.width * 0.8
                 horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                text: "Nog geen eigen muziek. Voeg favorieten toe op de beheerpagina (Media > Muziek); de hoes zoekt de kiosk er zelf bij."
-                font.pixelSize: 38 * page.s; color: "#C3CAE0"
+                text: "Hier staat nog geen muziek. Vraag het de begeleiding."
+                font.pixelSize: 38 * page.s; color: page.soft
             }
         }
 

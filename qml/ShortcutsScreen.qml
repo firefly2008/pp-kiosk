@@ -119,7 +119,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         visible: shortcuts.list.length === 0
-        text: "Nog geen snelkoppelingen. Voeg ze toe via de beheerpagina."
+        text: "Hier staat nog niets. Vraag het de begeleiding."
         font.pixelSize: 40 * page.s; color: page.soft
     }
 

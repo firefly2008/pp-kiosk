@@ -1,20 +1,30 @@
 // Nieuws: de berichten van NOS rustig lezen, één bericht per keer. Het hele bericht en de lijst scrollen met de vinger.
-// Altijd in de glasstijl (donker met zachte gloed en doorschijnende kaarten), welk thema er ook gekozen is.
+// Zelfde thema als het startscherm (bij Glas: donker met zachte gloed en doorschijnende kaarten).
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
 import QtQuick.Layouts
 
 Rectangle {
     id: page
-    color: "#0A0F1E"
+    color: glass ? "#0A0F1E" : "#F7F4EE"
+    // Zelfde thema als de rest van de kiosk: Glas = donker met gloed, anders licht
+    readonly property bool glass: agenda.settings.theme === "glas" && agenda.settings.contrast !== true
+    readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
+    readonly property color soft2: glass ? "#E6EAF5" : "#3A4560"
+    readonly property color accent: glass ? "#8BE9C0" : "#2E8B57"
+    readonly property color warn: glass ? "#FF8A80" : "#C0392B"
+    readonly property color pressBg: glass ? "#40FFFFFF" : "#DDE3EA"
+    readonly property color fillBg: glass ? "#26FFFFFF" : "#FFFFFF"
+    readonly property color rowBg: glass ? "#14FFFFFF" : "#F2F4F7"
     required property real s
     property int current: 0
     signal back()
 
     readonly property var items: news.headlines
     readonly property var item: items.length > 0 ? items[Math.min(current, items.length - 1)] : null
-    readonly property color glassCard: "#1FFFFFFF"
-    readonly property color glassLine: "#40FFFFFF"
+    readonly property color glassCard: glass ? "#1FFFFFFF" : "#FFFFFF"
+    readonly property color glassLine: glass ? "#40FFFFFF" : "#1F000000"
     readonly property string emojiFont: Qt.platform.os === "windows" ? "Segoe UI Emoji" : "Noto Color Emoji"
 
     function go(d) {
@@ -32,13 +42,13 @@ Rectangle {
         Layout.preferredHeight: 100 * page.s
         Layout.preferredWidth: 300 * page.s
         radius: height / 2
-        color: pt.pressed ? "#55FFFFFF" : "#26FFFFFF"
+        color: pt.pressed ? page.pressBg : page.fillBg
         border.color: page.glassLine; border.width: 2
-        Text { anchors.centerIn: parent; text: parent.label; font.pixelSize: 40 * page.s; font.bold: true; color: "#FFFFFF" }
+        Text { anchors.centerIn: parent; text: parent.label; font.pixelSize: 40 * page.s; font.bold: true; color: page.ink }
         TapHandler { id: pt; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: parent.hit() }
     }
 
-    GlassBackground { anchors.fill: parent }
+    GlassBackground { anchors.fill: parent; visible: page.glass }
 
     // ---------- Kop ----------
     RowLayout {
@@ -49,9 +59,9 @@ Rectangle {
         Rectangle {
             Layout.preferredWidth: 220 * page.s; Layout.preferredHeight: 100 * page.s
             radius: height / 2
-            color: backTap.pressed ? "#40FFFFFF" : page.glassCard
+            color: backTap.pressed ? page.pressBg : page.glassCard
             border.color: page.glassLine; border.width: 2
-            Text { anchors.centerIn: parent; text: "‹  Terug"; font.pixelSize: 40 * page.s; font.bold: true; color: "#FFFFFF" }
+            Text { anchors.centerIn: parent; text: "‹  Terug"; font.pixelSize: 40 * page.s; font.bold: true; color: page.ink }
             TapHandler { id: backTap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: page.back() }
         }
         Rectangle {
@@ -64,12 +74,12 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             text: "Nieuws"
-            font.pixelSize: 72 * page.s; font.bold: true; color: "#FFFFFF"; font.letterSpacing: -1 * page.s
+            font.pixelSize: 72 * page.s; font.bold: true; color: page.ink; font.letterSpacing: -1 * page.s
         }
         Text {
             visible: page.items.length > 0
             text: (page.current + 1) + " van " + page.items.length
-            font.pixelSize: 36 * page.s; color: "#C3CAE0"
+            font.pixelSize: 36 * page.s; color: page.soft
         }
     }
 
@@ -88,8 +98,8 @@ Rectangle {
             visible: page.item === null
             width: parent.width - 120 * page.s
             horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-            text: "Er is nu geen nieuws. Is er internet?"
-            font.pixelSize: 44 * page.s; color: "#C3CAE0"
+            text: "📰  Het nieuws is er even niet."
+            font.pixelSize: 44 * page.s; color: page.soft
         }
 
         ColumnLayout {
@@ -132,14 +142,14 @@ Rectangle {
                             Text {
                                 Layout.fillWidth: true
                                 text: page.item ? page.item.title : ""
-                                font.pixelSize: 56 * page.s; font.bold: true; color: "#FFFFFF"
+                                font.pixelSize: 56 * page.s; font.bold: true; color: page.ink
                                 wrapMode: Text.WordWrap
                                 lineHeight: 1.05
                             }
                             Text {
                                 visible: !!(page.item && page.item.time)
                                 text: page.item ? "Om " + page.item.time + " uur" : ""
-                                font.pixelSize: 32 * page.s; color: "#8BE9C0"; font.bold: true
+                                font.pixelSize: 32 * page.s; color: page.accent; font.bold: true
                             }
                         }
                     }
@@ -149,7 +159,7 @@ Rectangle {
                         width: parent.width
                         visible: !!(page.item && page.item.text)
                         text: page.item ? page.item.text : ""
-                        font.pixelSize: 36 * page.s; color: "#E6EAF5"
+                        font.pixelSize: 36 * page.s; color: page.soft2
                         lineHeight: 1.2
                         wrapMode: Text.WordWrap
                     }
@@ -161,11 +171,11 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 6 * page.s
                 radius: height / 2
-                color: "#26FFFFFF"
+                color: page.fillBg
                 visible: reader.contentHeight > reader.height + 2
                 Rectangle {
                     height: parent.height; radius: height / 2
-                    color: "#8BE9C0"
+                    color: page.accent
                     width: Math.max(40 * page.s, parent.width * reader.height / Math.max(1, reader.contentHeight))
                     x: (parent.width - width) * (reader.contentY / Math.max(1, reader.contentHeight - reader.height))
                 }
@@ -203,19 +213,19 @@ Rectangle {
             readonly property bool on: index === page.current
             width: ListView.view.width; height: headList.rowHeight
             radius: 24 * page.s
-            color: on ? "#662E8B57" : rowTap.pressed ? "#40FFFFFF" : page.glassCard
-            border.color: on ? "#8BE9C0" : page.glassLine; border.width: on ? 3 : 2
+            color: on ? "#662E8B57" : rowTap.pressed ? page.pressBg : page.glassCard
+            border.color: on ? page.accent : page.glassLine; border.width: on ? 3 : 2
             RowLayout {
                 anchors { fill: parent; leftMargin: 22 * page.s; rightMargin: 22 * page.s }
                 spacing: 16 * page.s
                 Text {
                     text: page.items[index] ? page.items[index].time : ""
-                    font.pixelSize: 30 * page.s; color: "#C3CAE0"
+                    font.pixelSize: 30 * page.s; color: page.soft
                 }
                 Text {
                     Layout.fillWidth: true
                     text: page.items[index] ? page.items[index].title : ""
-                    font.pixelSize: 28 * page.s; font.bold: on; color: "#FFFFFF"
+                    font.pixelSize: 28 * page.s; font.bold: on; color: page.ink
                     wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                 }
             }
@@ -226,11 +236,11 @@ Rectangle {
     Rectangle {
         anchors { left: headList.right; leftMargin: 12 * page.s; top: headList.top; bottom: headList.bottom }
         width: 6 * page.s; radius: width / 2
-        color: "#26FFFFFF"
+        color: page.fillBg
         visible: headList.contentHeight > headList.height + 2
         Rectangle {
             width: parent.width; radius: width / 2
-            color: "#8BE9C0"
+            color: page.accent
             height: Math.max(40 * page.s, parent.height * headList.height / Math.max(1, headList.contentHeight))
             y: (parent.height - height) * (headList.contentY - headList.originY) / Math.max(1, headList.contentHeight - headList.height)
         }

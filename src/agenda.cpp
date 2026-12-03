@@ -363,6 +363,7 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         {QStringLiteral("news"), si.value(QStringLiteral("news")).toBool(true)},
         {QStringLiteral("calm"), si.value(QStringLiteral("calm")).toBool(false)},
         {QStringLiteral("radioButton"), si.value(QStringLiteral("radioButton")).toBool(true)},
+        {QStringLiteral("gameScore"), si.value(QStringLiteral("gameScore")).toBool(false)},
         {QStringLiteral("games"), si.value(QStringLiteral("games")).toBool(true)},
         {QStringLiteral("glassTransparency"), qBound(50, si.value(QStringLiteral("glassTransparency")).toInt(80), 95)},
         {QStringLiteral("voice"), si.value(QStringLiteral("voice")).toBool(false)},
@@ -548,7 +549,7 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80},
         {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
         {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
-        {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}};
+        {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }

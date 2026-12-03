@@ -5,7 +5,14 @@
     "notes": [
       "Radioknop op het startscherm heeft een eigen schakelaar: Beheer › Startscherm › Tegels › \"Radioknop op het startscherm\". Werkt ook bij een rustig startscherm. Staat standaard aan.",
       "Zonder zender voor dit dagdeel speelt de radioknop de eerste zender uit de lijst. De radio gaat nog steeds niet vanzelf aan bij het opstarten.",
-      "Kioskbeheer toont bovenin het versienummer van de kiosk die je beheert."
+      "Kioskbeheer toont bovenin het versienummer van de kiosk die je beheert.",
+      "Mijn dag: staat er meer onder de rand, dan zie je \"nog 4 activiteiten ↓\" (tik = verder kijken). De lijst springt bij het opstarten naar wat nu of straks is.",
+      "Eén stijl voor de hele kiosk: Weer, Onderweg, Nieuws en Ontspanning volgen het gekozen thema (licht, of donker bij Glas).",
+      "Cliënt ziet geen technische meldingen of beheer-menupaden meer, maar \"Het weer is er even niet\" of \"Vraag het de begeleiding\". Tegel Onderweg staat pas op het scherm als er een halte of station is gekozen.",
+      "Volume in woorden: zacht, normaal, hard. Tik op het weer bovenin opent het weerscherm.",
+      "Ontspanning: namen als \"Natuurgeluiden\" staan er helemaal.",
+      "Spelletjes: geen tellers meer (geen prestatiedruk). Aan te zetten bij Inhoud › Ontspanning & spellen, dan positief: \"Goed zo! 3 gevonden\". Kleurplaat en woordzoeker: grotere uitleg met plaatjes en een wijzend handje.",
+      "Beheer start in Eenvoudig (dagplanning, eten, berichten); Uitgebreid wordt per apparaat onthouden. Koppelingen: elke kaart slaat meteen op met \"✓ Opgeslagen\". Op de telefoon lopen de subtabs door naar een tweede regel."
     ]
   },
   {

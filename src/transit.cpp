@@ -43,13 +43,13 @@ void Transit::refresh()
     m_bus.clear();
     m_train.clear();
     if (s.value(QStringLiteral("offline")).toBool()) {
-        m_status = QStringLiteral("De kiosk staat op offline: geen vertrektijden.");
+        m_status = QStringLiteral("Er zijn nu geen vertrektijden.");
         m_departures.clear();
         Q_EMIT changed();
         return;
     }
     if (stop.isEmpty() && station.isEmpty()) {
-        m_status = QStringLiteral("Nog geen halte of station gekozen (beheerpagina: Info > Onderweg).");
+        m_status = QStringLiteral("Er zijn nu geen vertrektijden.");
         m_departures.clear();
         Q_EMIT changed();
         return;
@@ -89,7 +89,7 @@ void Transit::refresh()
                 }
             }
             if (reply->error() != QNetworkReply::NoError) {
-                m_status = QStringLiteral("Bus/tram: niet bereikbaar. Is er internet?");
+                m_status = QStringLiteral("De bus- en tramtijden zijn er even niet.");
                 qInfo() << "Transit: OVapi failed" << reply->errorString();
             }
             finish();
@@ -126,13 +126,14 @@ void Transit::refresh()
             }
             const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             if (reply->error() != QNetworkReply::NoError) {
-                m_status = status == 401 ? QStringLiteral("Trein: de NS-sleutel klopt niet.") : QStringLiteral("Trein: niet bereikbaar. Is er internet?");
+                m_status = QStringLiteral("De treintijden zijn er even niet.");
                 qInfo() << "Transit: NS failed" << status << reply->errorString();
             }
             finish();
         });
     } else if (!station.isEmpty()) {
-        m_status = QStringLiteral("Voor treinen is een NS-sleutel nodig (beheerpagina: Info > Onderweg).");
+        m_status = QStringLiteral("De treintijden zijn er even niet.");
+        qInfo() << "Transit: no NS key (Beheer > Koppelingen)";
     }
     if (m_pending == 0) {
         finish();

@@ -131,7 +131,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 visible: grid.count === 0
-                text: "Nog geen presentaties. Voeg ze toe via de beheerpagina."
+                text: "Hier staat nog niets. Vraag het de begeleiding."
                 font.pixelSize: 40 * page.s; color: page.soft
             }
         }
