@@ -43,6 +43,22 @@ struct WebDefault {
     const char *category; // video, muziek, podcasts
     bool optional = false; // standaard verborgen; aanzetten via Diensten kiezen
 };
+// Bij een nieuwe kiosk staan alleen deze diensten aan: gratis, zonder abonnement of inlog.
+// De rest (Netflix, Disney+ ...) zet de begeleiding bewust aan bij Kijk & luister in het beheer.
+const char *const freeServices[] = {
+    "https://npo.nl/start", "https://nos.nl/live", "https://www.youtube.com", "https://www.kijk.nl", "https://www.omroepmax.nl",
+    "https://open.spotify.com", "https://music.youtube.com",
+    "https://www.npoluister.nl", "https://podcasts.apple.com/nl", "https://play.pocketcasts.com",
+};
+bool isFreeService(const QString &url)
+{
+    for (const char *u : freeServices) {
+        if (url == QLatin1String(u)) {
+            return true;
+        }
+    }
+    return false;
+}
 const WebDefault webDefaults[] = {
     {"Netflix", "https://www.netflix.com", "video"},
     {"Disney+", "https://www.disneyplus.com", "video"},
@@ -148,6 +164,19 @@ AppModel::AppModel(Kind kind, const QString &category, QObject *parent)
         }
     }
     m_hidden = m_settings.value(key("hiddenApps")).toStringList();
+    // Nieuwe kiosk (vastgesteld bij het eerste tabblad, want dat schrijft zelf al instellingen):
+    // alleen de gratis diensten aan, zodat de cliënt geen inlog- of betaalschermen tegenkomt
+    static const bool freshAtStart = m_freshInstall;
+    if (m_kind == Web && freshAtStart && m_category != QLatin1String("nieuws") && !m_settings.contains(key("hiddenApps"))) {
+        for (const WebDefault &entry : webDefaults) {
+            const QString url = QString::fromUtf8(entry.url);
+            if (QString::fromUtf8(entry.category) == m_category && !isFreeService(url) && !m_hidden.contains(url)) {
+                m_hidden.append(url);
+            }
+        }
+        m_settings.setValue(key("hiddenApps"), m_hidden);
+        qInfo() << "Web tiles: new kiosk, only free services on for" << m_category;
+    }
     // Nieuwe optionele diensten één keer verborgen zetten (daarna beslist Diensten kiezen)
     if (m_kind == Web) {
         QStringList introduced = m_settings.value(QStringLiteral("web/optionalIntroduced")).toStringList();
@@ -156,7 +185,7 @@ AppModel::AppModel(Kind kind, const QString &category, QObject *parent)
             const QString url = QString::fromUtf8(entry.url);
             if (entry.optional && QString::fromUtf8(entry.category) == m_category && !introduced.contains(url)) {
                 introduced.append(url);
-                if (!m_hidden.contains(url)) {
+                if (!m_hidden.contains(url) && !(freshAtStart && isFreeService(url))) {
                     m_hidden.append(url);
                 }
                 changed = true;
@@ -233,6 +262,14 @@ void AppModel::fetchFavicons()
             QImage image;
             if (reply->error() != QNetworkReply::NoError || !image.loadFromData(bytes) || image.width() < 32) {
                 qInfo() << "No site icon for" << target << reply->errorString();
+                // Geen internet (bij de eerste start): over een half uur opnieuw proberen
+                if (reply->error() != QNetworkReply::NoError && reply->error() < QNetworkReply::ContentAccessDenied && !m_faviconRetry) {
+                    m_faviconRetry = true;
+                    QTimer::singleShot(30 * 60 * 1000, this, [this] {
+                        m_faviconRetry = false;
+                        fetchFavicons();
+                    });
+                }
                 // Site geeft geen bruikbaar pictogram (verbinding wel in orde): meegeleverd logo gebruiken
                 if (reply->error() == QNetworkReply::NoError && QUrl(target).host().contains(QLatin1String("nlziet.nl"))) {
                     QFile::copy(QStringLiteral(":/assets/logos/nlziet.png"), file);

@@ -17,7 +17,7 @@ Rectangle {
     readonly property color lineColor: glass ? "#40FFFFFF" : "#14000000"
     GlassBackground { anchors.fill: parent; visible: page.glass }
 
-    readonly property color soft: glass ? "#C3CAE0" : "#5B6478"
+    readonly property color soft: glass ? "#C3CAE0" : "#4A5266"
     readonly property color ink: glass ? "#FFFFFF" : "#1F2A44"
     property var show: null          // gekozen presentatie (item uit presentations.list)
     property var slides: []
@@ -25,6 +25,11 @@ Rectangle {
     property bool paused: false
     // Screensaver als fotoalbum: zacht in elkaar overvloeien en langzaam inzoomen (beheer: Screensaver)
     property bool kenBurns: false
+    // Menubord en andere dia's met tekst erin: nooit inzoomen of bijsnijden, anders valt de tekst
+    // (gerecht, tijd) aan de rand weg. Ze worden altijd helemaal getoond.
+    readonly property bool textSlides: !!(show && show.text)
+    // In de screensaver geen knoppen over de dia
+    onKenBurnsChanged: if (kenBurns) controls.shown = false
 
     function start(item) {
         slides = presentations.slides(item.folder)
@@ -153,13 +158,13 @@ Rectangle {
                     anchors.fill: parent
                     transformOrigin: index % 3 === 0 ? Item.TopLeft : index % 3 === 1 ? Item.BottomRight : Item.Center
                     NumberAnimation on scale {
-                        running: page.kenBurns && index === page.slide
+                        running: page.kenBurns && !page.textSlides && index === page.slide
                         from: 1.0; to: 1.12
                         duration: (page.show ? page.show.interval : 10) * 1000 + 2000
                     }
                     // Diner van de dag: foto die bij het eten van vandaag past (eigen foto of een passende standaardfoto)
                     source: parent.fromMenu && agenda.todayMenu.photoUrl ? agenda.todayMenu.photoUrl : modelData.source
-                    fillMode: Image.PreserveAspectCrop
+                    fillMode: page.textSlides ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                     asynchronous: true
                     sourceSize.width: 1920
                 }

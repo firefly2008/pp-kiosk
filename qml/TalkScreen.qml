@@ -1,6 +1,8 @@
 // Praatkaart: grote plaatjes om te laten zien wat je wilt of voelt ("Ik wil drinken", "Ik heb pijn").
-// Tik: de kaart komt groot in beeld en wordt hardop gezegd; als het in het beheer aan staat,
-// krijgt de begeleiding een melding op de beheerpagina (Vandaag & week > Berichten).
+// Tik: de kaart komt groot in beeld en wordt hardop gezegd. Bij hulpkaarten (pijn, help, wc ...)
+// krijgt de begeleiding een melding: op de beheerpagina, en als dat is ingesteld ook als
+// pushbericht op de telefoon (ntfy). Het scherm zegt eerlijk wat er met de melding gebeurt,
+// en toont "Gezien" zodra iemand op "Ik kom eraan" tikt.
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
 import QtQuick.Layouts
@@ -17,29 +19,49 @@ Rectangle {
         { icon: "🥤", text: "Ik wil drinken", tint: "#5DA9E9", alert: false },
         { icon: "🍽️", text: "Ik heb honger", tint: "#F2B33D", alert: false },
         { icon: "🚻", text: "Ik moet naar de wc", tint: "#6CC28B", alert: true },
-        { icon: "🤕", text: "Ik heb pijn", tint: "#E5534B", alert: true },
-        { icon: "🤒", text: "Ik voel me niet goed", tint: "#E97A6B", alert: true },
+        { icon: "🤕", text: "Ik heb pijn", tint: "#E5534B", alert: true, urgent: true },
+        { icon: "🤒", text: "Ik voel me niet goed", tint: "#E97A6B", alert: true, urgent: true },
         { icon: "😴", text: "Ik ben moe", tint: "#8E7CC3", alert: false },
         { icon: "🥶", text: "Ik heb het koud", tint: "#4FB3C9", alert: false },
         { icon: "🥵", text: "Ik heb het warm", tint: "#FF8A3D", alert: false },
         { icon: "🌳", text: "Ik wil naar buiten", tint: "#3E9A63", alert: false },
         { icon: "🤫", text: "Ik wil even alleen zijn", tint: "#6E6684", alert: false },
         { icon: "🙋", text: "Kun je even komen?", tint: "#D6457A", alert: true },
-        { icon: "🆘", text: "Help!", tint: "#C62828", alert: true },
+        { icon: "🆘", text: "Help!", tint: "#C62828", alert: true, urgent: true },
         { icon: "😊", text: "Ik ben blij", tint: "#F6C85F", alert: false },
         { icon: "😢", text: "Ik ben verdrietig", tint: "#5B7DB1", alert: false },
         { icon: "👍", text: "Ja", tint: "#2E8B57", alert: false },
         { icon: "👎", text: "Nee", tint: "#B3261E", alert: false }
     ]
+    property string alertId: ""
+    readonly property bool alerting: !!(shown && shown.alert && agenda.settings.talkAlert !== false)
+    // Wat er met de melding gebeurt: local (alleen beheerpagina), sending, sent, failed, seen
+    readonly property var alertInfo: alertId !== "" && board.lastAlert.id === alertId ? board.lastAlert : ({})
+    readonly property string alertState: alertInfo.seenAt ? "seen" : (alertInfo.status || "")
+    readonly property string alertLine: alertState === "seen" ? "✓ Gezien" + (alertInfo.seenBy ? " door " + alertInfo.seenBy : " door de begeleiding") + ". Er komt iemand."
+                                      : alertState === "sent" ? "De begeleiding heeft een bericht op de telefoon gekregen."
+                                      : alertState === "sending" ? "Bericht naar de begeleiding wordt verstuurd…"
+                                      : "Roep of zoek een begeleider."
     function choose(c) {
         shown = c
         speaker.say(c.text)
         hideShown.restart()
-        if (c.alert && agenda.settings.talkAlert !== false) board.alert(c.icon + " " + c.text)
+        if (c.alert && agenda.settings.talkAlert !== false) {
+            alertId = board.alert(c.icon + " " + c.text, c.urgent === true)
+            // Zonder telefoonmelding of als versturen mislukt: zeg het ook hardop
+            if (!board.pushReady) speaker.say("Roep of zoek een begeleider.")
+        } else {
+            alertId = ""
+        }
         stats.count("talk", c.text)
         console.info("Talk card: " + c.text)
     }
-    Timer { id: hideShown; interval: 20000; onTriggered: page.shown = null }
+    // Een hulpkaart blijft staan tot de melding gezien is (maximaal 5 minuten); daarna nog 20 tellen
+    Timer { id: hideShown; interval: page.alerting && page.alertState !== "seen" ? 300000 : 20000; onTriggered: page.shown = null }
+    onAlertStateChanged: {
+        if (alertState === "seen") { hideShown.restart(); speaker.say("Gezien. Er komt iemand.") }
+        else if (alertState === "failed") speaker.say("Het bericht lukt niet. Roep of zoek een begeleider.")
+    }
     Timer { interval: 5 * 60 * 1000; running: page.shown === null; onTriggered: page.back() }
 
     GlassBackground { anchors.fill: parent }
@@ -114,11 +136,21 @@ Rectangle {
                     font.pixelSize: 100 * page.s; font.bold: true; color: "#FFFFFF"
                     style: Text.Outline; styleColor: "#40000000"
                 }
-                Text {
+                Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !!(page.shown && page.shown.alert && agenda.settings.talkAlert !== false)
-                    text: "De begeleiding krijgt een melding."
-                    font.pixelSize: 38 * page.s; color: "#F0FFFFFF"
+                    visible: page.alerting
+                    width: Math.min(1120 * page.s, alertText.implicitWidth + 80 * page.s); height: alertText.implicitHeight + 36 * page.s
+                    radius: 28 * page.s
+                    color: page.alertState === "seen" ? "#2E7D32" : "#E6FFFFFF"
+                    Text {
+                        id: alertText
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, 1040 * page.s)
+                        horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                        text: page.alertLine
+                        font.pixelSize: 48 * page.s; font.bold: true
+                        color: page.alertState === "seen" ? "#FFFFFF" : "#1A1A1A"
+                    }
                 }
             }
         }

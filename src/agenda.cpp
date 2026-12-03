@@ -113,6 +113,8 @@ QJsonObject Agenda::defaultAgenda()
          }},
         {QStringLiteral("settings"), QJsonObject{
              {QStringLiteral("screensaverMinutes"), 5},
+             // Nieuwe kiosk: rustig startscherm (klok, NU, STRAKS, Mijn dag); meer zet de begeleiding zelf aan
+             {QStringLiteral("calm"), true},
              {QStringLiteral("screensaverPresentation"), QStringLiteral("Menu van de week")},
              {QStringLiteral("dinnerTime"), QStringLiteral("17:00")},
          }},
@@ -359,6 +361,7 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         {QStringLiteral("nightMode"), nightMode == QLatin1String("black") ? nightMode : QStringLiteral("dim")},
         {QStringLiteral("dinnerTime"), validTime(dinnerTime) ? dinnerTime : QStringLiteral("17:00")},
         {QStringLiteral("news"), si.value(QStringLiteral("news")).toBool(true)},
+        {QStringLiteral("calm"), si.value(QStringLiteral("calm")).toBool(false)},
         {QStringLiteral("games"), si.value(QStringLiteral("games")).toBool(true)},
         {QStringLiteral("glassTransparency"), qBound(50, si.value(QStringLiteral("glassTransparency")).toInt(80), 95)},
         {QStringLiteral("voice"), si.value(QStringLiteral("voice")).toBool(false)},
@@ -543,7 +546,8 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("tilePhotos"), false}, {QStringLiteral("photoIcons"), false},
         {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80},
         {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
-        {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true}};
+        {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
+        {QStringLiteral("calm"), false}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }

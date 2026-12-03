@@ -180,4 +180,5 @@ private:
     QString m_category = QStringLiteral("video");
     QSettings m_settings;
     bool m_freshInstall = false;
+    bool m_faviconRetry = false;   // opnieuw proberen staat al gepland (geen internet bij de eerste keer)
 };

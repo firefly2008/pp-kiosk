@@ -47,6 +47,7 @@
 #include <QCryptographicHash>
 #include <QPdfWriter>
 #include <QPointer>
+#include <memory>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QTcpSocket>
@@ -141,6 +142,12 @@ void AdminServer::start()
     qInfo() << "Admin: listening" << m_server.isListening() << address();
     makeQr();
     Q_EMIT changed();
+}
+
+void AdminServer::setBoard(MessageBoard *board)
+{
+    m_board = board;
+    board->setAddressProvider([this] { return address(); });
 }
 
 QString AdminServer::address() const
@@ -365,6 +372,10 @@ bool AdminServer::checkAccess(QTcpSocket *socket, const QByteArray &host, const 
         return true;
     }
     if (local) {
+        return true;
+    }
+    // "Ik kom eraan" uit het pushbericht op de telefoon: de sleutel van die ene melding wordt in dispatch gecontroleerd
+    if (path == QLatin1String("/api/ack") && m_blockedUntil.value(ip) <= now) {
         return true;
     }
     // Inloggen met naam + wachtwoord: de controle (en het tellen van foute pogingen) zit in dispatch
@@ -1244,9 +1255,62 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
             {QStringLiteral("count"), m_calendar->count()}}).toJson(QJsonDocument::Compact));
         return;
     }
+    if (path == QLatin1String("/api/ack") && m_board) {
+        const QUrlQuery q(p.url);
+        if (method != "POST" || !m_board->ackWithToken(q.queryItemValue(QStringLiteral("id")).left(40), q.queryItemValue(QStringLiteral("t")).left(64))) {
+            countFailure(socket->peerAddress().toString());
+            respond(socket, 403, "text/plain; charset=utf-8", "klopt niet");
+            return;
+        }
+        respond(socket, 200, "text/plain; charset=utf-8", "Gezien. Op het scherm staat nu dat er iemand komt.");
+        return;
+    }
+    if (path == QLatin1String("/api/board/seen") && method == "POST" && m_board) {
+        const QJsonObject o = QJsonDocument::fromJson(body).object();
+        if (!m_board->ack(o.value(QStringLiteral("id")).toString().left(40), o.value(QStringLiteral("by")).toString())) {
+            error(QStringLiteral("Deze melding staat niet meer in de lijst."));
+            return;
+        }
+        respond(socket, 200, "application/json", okJson.toByteArray());
+        return;
+    }
+    if (path == QLatin1String("/api/alert/push") && m_board) {
+        if (method == "GET") {
+            const QUrl u(MessageBoard::pushUrl());
+            respond(socket, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("set"), !u.isEmpty()}, {QStringLiteral("host"), u.host()}}).toJson(QJsonDocument::Compact));
+            return;
+        }
+        if (method == "PUT") {
+            const QString url = QJsonDocument::fromJson(body).object().value(QStringLiteral("url")).toString().trimmed();
+            if (!url.isEmpty() && !MessageBoard::validPushUrl(url)) {
+                error(QStringLiteral("Dit adres klopt niet. Het ziet eruit als https://ntfy.sh/een-geheime-naam (alleen letters, cijfers, - en _, minstens 6 tekens)."));
+                return;
+            }
+            MessageBoard::setPushUrl(url);
+            Q_EMIT m_board->changed();
+            respond(socket, 200, "application/json", okJson.toByteArray());
+            return;
+        }
+        if (method == "POST") {
+            if (!m_board->pushReady()) {
+                error(QStringLiteral("Vul eerst het adres in en klik op Opslaan."));
+                return;
+            }
+            QPointer<QTcpSocket> s(socket);
+            auto conn = std::make_shared<QMetaObject::Connection>();
+            *conn = connect(m_board, &MessageBoard::testResult, this, [this, s, conn](bool ok, const QString &message) {
+                disconnect(*conn);
+                if (s) {
+                    respond(s, ok ? 200 : 400, "application/json", QJsonDocument(QJsonObject{{ok ? QStringLiteral("message") : QStringLiteral("error"), message}}).toJson(QJsonDocument::Compact));
+                }
+            });
+            m_board->sendTest();
+            return;
+        }
+    }
     if (path == QLatin1String("/api/board") && m_board) {
         if (method == "GET") {
-            respond(socket, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("items"), m_board->list()}}).toJson(QJsonDocument::Compact));
+            respond(socket, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("items"), m_board->list()}, {QStringLiteral("open"), m_board->openAlerts()}}).toJson(QJsonDocument::Compact));
             return;
         }
         if (method == "POST") {

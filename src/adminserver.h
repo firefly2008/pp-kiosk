@@ -55,7 +55,7 @@ public:
     void setWindow(QQuickWindow *window) { m_window = window; }
     // Gebruiksstatistiek (tabblad Gebruik)
     void setStats(Stats *stats) { m_stats = stats; }
-    void setBoard(MessageBoard *board) { m_board = board; }
+    void setBoard(MessageBoard *board);
     void setCalendar(CalendarFeed *calendar) { m_calendar = calendar; }
     void setTransit(Transit *transit) { m_transit = transit; }
     void setPhotoIcons(PhotoIcons *icons) { m_photoIcons = icons; }

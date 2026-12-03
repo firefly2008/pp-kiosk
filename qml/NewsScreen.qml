@@ -210,7 +210,7 @@ Rectangle {
                 spacing: 16 * page.s
                 Text {
                     text: page.items[index] ? page.items[index].time : ""
-                    font.pixelSize: 26 * page.s; color: "#C3CAE0"
+                    font.pixelSize: 30 * page.s; color: "#C3CAE0"
                 }
                 Text {
                     Layout.fillWidth: true
