@@ -43,7 +43,10 @@ jobs:
             $env:BIGSCREEN_SELFTEST = $mode
             New-Item -ItemType Directory -Force shots | Out-Null
             $env:PPKIOSK_SHOT = "$PWD\shots\$mode-app.png"
+            Remove-Item $log -ErrorAction SilentlyContinue
             $p = Start-Process dist\PPKiosk.exe -PassThru
+            # Eerste start op een trage runner kan lang duren: wacht (max 45 s) tot het venster er is, dan 14 s voor de test
+            for ($w = 0; $w -lt 45; $w++) { if ((Test-Path $log) -and (Select-String -Path $log -Pattern "Window shown" -Quiet)) { break }; Start-Sleep 1 }
             Start-Sleep 14
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
