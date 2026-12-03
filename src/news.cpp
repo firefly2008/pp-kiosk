@@ -17,7 +17,7 @@
 namespace {
 const char *feedUrl = "https://feeds.nos.nl/nosnieuwsalgemeen";
 
-// Tekst van het bericht: HTML eruit, alinea's houden, hooguit ~900 tekens (past op één scherm)
+// Tekst van het bericht: HTML eruit, alinea's houden. Het hele bericht (de nieuwspagina scrolt).
 QString plainText(const QString &html)
 {
     QString text = QTextDocumentFragment::fromHtml(html).toPlainText();
@@ -29,7 +29,7 @@ QString plainText(const QString &html)
         if (p.isEmpty()) {
             continue;
         }
-        if (size > 0 && size + p.size() > 900) {
+        if (size > 0 && size + p.size() > 20000) {
             break;
         }
         paras.append(p);
@@ -165,7 +165,11 @@ void News::loadSample()
         "<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>NOS</title>"
         "<item><title>Eerste kop van vandaag</title><pubDate>Thu, 26 Nov 2026 19:30:00 +0100</pubDate>"
         "<description>&lt;p&gt;Dit is de eerste alinea van het bericht. Hier staat in een paar zinnen wat er is gebeurd, zodat je het rustig kunt lezen.&lt;/p&gt;"
-        "&lt;p&gt;En dit is de tweede alinea, met &lt;b&gt;wat meer&lt;/b&gt; uitleg.&lt;/p&gt;</description></item>"
+        "&lt;p&gt;En dit is de tweede alinea, met &lt;b&gt;wat meer&lt;/b&gt; uitleg.&lt;/p&gt;"
+        "&lt;p&gt;De derde alinea vertelt wat er daarna gebeurde. Er waren veel mensen bij en iedereen keek mee.&lt;/p&gt;"
+        "&lt;p&gt;In de vierde alinea staat wat de burgemeester erover zei. Hij was blij dat het goed afliep.&lt;/p&gt;"
+        "&lt;p&gt;De vijfde alinea gaat over wat er morgen gebeurt. Dan wordt er verder gekeken hoe het precies zit.&lt;/p&gt;"
+        "&lt;p&gt;En de laatste alinea: zo lees je het hele bericht, van begin tot eind, zonder dat er iets wordt afgekapt.&lt;/p&gt;</description></item>"
         "<item><title>Tweede kop</title><pubDate>Thu, 26 Nov 2026 18:05:00 +0100</pubDate></item>"
         "<item><title>Derde kop</title></item></channel></rss>"));
     qInfo() << "News:" << m_headlines.size() << "headlines";

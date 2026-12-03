@@ -15,6 +15,7 @@
 #include "messageboard.h"
 #include "calendarfeed.h"
 #include "transit.h"
+#include "photoicons.h"
 #include <QCoreApplication>
 #include <QProcess>
 #include "paths.h"
@@ -1273,6 +1274,36 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
         dailyPhoto();
         respond(socket, 200, "application/json", okJson.toByteArray());
         return;
+    }
+    // Foto's in plaats van iconen: lijst, ander zoekwoord, volgende foto, weghalen
+    if (path == QLatin1String("/api/photoicons") && m_photoIcons) {
+        if (method == "GET") {
+            respond(socket, 200, "application/json", QJsonDocument(QJsonObject{{QStringLiteral("items"), m_photoIcons->list()},
+                                                                               {QStringLiteral("key"), !unsplashKey().isEmpty()}}).toJson(QJsonDocument::Compact));
+            return;
+        }
+        if (method == "POST") {
+            const QJsonObject o = QJsonDocument::fromJson(body).object();
+            const QString word = o.value(QStringLiteral("word")).toString().trimmed().left(60);
+            const QString action = o.value(QStringLiteral("action")).toString();
+            if (action == QLatin1String("clear")) {
+                m_photoIcons->clearAll();
+            } else if (word.isEmpty()) {
+                error(QStringLiteral("Geen woord opgegeven."));
+                return;
+            } else if (action == QLatin1String("next")) {
+                m_photoIcons->next(word);
+            } else if (action == QLatin1String("query")) {
+                m_photoIcons->setQuery(word, o.value(QStringLiteral("query")).toString().left(80));
+            } else if (action == QLatin1String("remove")) {
+                m_photoIcons->remove(word);
+            } else {
+                error(QStringLiteral("Onbekende opdracht."));
+                return;
+            }
+            respond(socket, 200, "application/json", okJson.toByteArray());
+            return;
+        }
     }
     if (path == QLatin1String("/api/tilephotos") && method == "POST") {
         QSettings(appSettingsFile(), QSettings::IniFormat).remove(QStringLiteral("unsplash/tileStamp"));

@@ -36,6 +36,7 @@
 #include "messageboard.h"
 #include "calendarfeed.h"
 #include "transit.h"
+#include "photoicons.h"
 #include "weather.h"
 #include "updater.h"
 #include "homebridge.h"
@@ -323,6 +324,9 @@ int main(int argc, char *argv[])
     Transit transit(&agenda);
     ctx->setContextProperty(QStringLiteral("transit"), &transit);
     admin.setTransit(&transit);
+    PhotoIcons photoIcons(&agenda);
+    ctx->setContextProperty(QStringLiteral("photoIcons"), &photoIcons);
+    admin.setPhotoIcons(&photoIcons);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &stats, &Stats::flush);
     Listener listener;
     ctx->setContextProperty(QStringLiteral("listener"), &listener);

@@ -53,7 +53,7 @@ qt_add_executable(ppkiosk WIN32
     src/watchdog.cpp
     src/messageboard.cpp
     src/calendarfeed.cpp
-    src/transit.cpp
+    src/transit.cpp src/photoicons.cpp
     src/news.h
     src/shortcuts.h
     src/thirdparty/qrcodegen.cpp
