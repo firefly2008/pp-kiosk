@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-03",
+    "notes": [
+      "Radio gaat bij het opstarten niet meer vanzelf aan. Wil je dat toch: Inhoud › Kijk & luister › \"Ook meteen aanzetten als de kiosk opstart\".",
+      "Geen dubbele radio (echo) meer: er draait altijd maar één PP Kiosk tegelijk, ook na een herstart.",
+      "Weer picto's als standaard. Foto's als iconen blijven een keuze (Startscherm › Tegels).",
+      "Radioknop bovenin duidelijker: bewegende staafjes en \"speelt · tik = stop\", of \"tik = aanzetten\". Volumeknop toont het volume als getal, zonder doorgestreepte luidspreker.",
+      "Begroeting bovenin wordt niet meer afgekapt door de radioknop.",
+      "Lange namen (eten, activiteiten in Mijn dag, STRAKS, NU) staan er helemaal: op twee regels en zo nodig iets kleiner.",
+      "NU-kaart toont hoe lang het nog duurt (\"nog 3 uur\"). Uit te zetten bij Startscherm › Klok & bovenbalk.",
+      "Nieuws: keuze tussen lichtkrant of rustig één kop tegelijk, met instelbare tijd per kop.",
+      "Seizoensplaatje bovenin groter. Unsplash-label rechtsonder valt niet meer over Mijn dag."
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-03",
     "notes": [

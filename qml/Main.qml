@@ -88,6 +88,18 @@ Rectangle {
         const n = now.getHours() * 60 + now.getMinutes()
         return b > a ? Math.max(0, Math.min(1, (n - a) / (b - a))) : -1
     }
+    // Hoe lang de activiteit van nu nog duurt ("nog 3 uur"); zonder eindtijd tot de volgende activiteit
+    function leftText(it) {
+        if (!it || cfg.nowLeft === false) return ""
+        const end = it.end || (next ? next.start : "")
+        if (!end) return ""
+        const d = minutes(end) - (now.getHours() * 60 + now.getMinutes())
+        if (d <= 0) return ""
+        if (d < 60) return "nog " + d + (d === 1 ? " minuut" : " minuten")
+        const h = Math.floor(d / 60), m = d % 60
+        return "nog " + h + " uur" + (m ? " en " + m + " min" : "")
+    }
+    readonly property bool fullText: cfg.fullText !== false
     function untilText(it) {
         if (!it) return ""
         const d = minutes(it.start) - (now.getHours() * 60 + now.getMinutes())
@@ -151,6 +163,7 @@ Rectangle {
     Component.onCompleted: {
         console.info("Home screen ready; agenda items " + items.length + " now " + agenda.currentIndex + " next " + agenda.nextIndex)
         if (cfg.voice === true && selfTest === "") listener.prepare()
+        if (music.auto && cfg.radioAtStart === true && selfTest === "" && daypartNow !== "nacht") Qt.callLater(() => { if (root.radioRow < 0) root.playDaypart() })
     }
 
     // ---------- Eigen achtergrondfoto (met een lichte laag erover, zodat de tekst leesbaar blijft) ----------
@@ -182,13 +195,16 @@ Rectangle {
     Item {
         id: header
         anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 48 * root.s; rightMargin: 48 * root.s; topMargin: 24 * root.s }
-        height: (root.analog ? 200 : root.dayBig ? 170 : 150) * root.f
+        height: (root.analog ? 200 : root.dayBig ? 184 : 150) * root.f
+        // Ruimte voor begroeting en datum: wat over is naast de klok en de knoppen rechts
+        readonly property real textRoom: Math.max(300 * root.s, width - headerRight.width - (root.analog ? 190 * root.f : clockText.width) - 32 * root.s - 28 * root.s)
 
         Row {
             id: clock
             spacing: 32 * root.s
             anchors.verticalCenter: parent.verticalCenter
             Text {
+                id: clockText
                 visible: !root.analog
                 text: Qt.formatTime(root.now, "HH:mm")
                 font.pixelSize: (root.glass ? 136 : 120) * root.f; font.bold: true; color: root.ink
@@ -207,25 +223,40 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
+                    id: helloText
+                    // Begroeting altijd helemaal tonen: zo nodig iets kleiner, nooit onder de knoppen door
+                    width: header.textRoom
                     text: root.part.hello + ", het is " + root.now.toLocaleDateString(Qt.locale("nl_NL"), "dddd")
                     font.pixelSize: (root.dayBig ? 66 : 52) * root.f; font.bold: true; color: root.green
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 28 * root.f
                 }
                 Row {
                     id: dateRow
                     spacing: 14 * root.f
                     readonly property string seasonPhoto: root.photoOn && root.dayBig ? (photoIcons.revision, photoIcons.url(root.season.name, root.season.name + " natuur")) : ""
                     readonly property bool seasonShown: seasonPhoto !== "" && seasonPic.ready
+                    readonly property real seasonSize: (root.dayBig ? 96 : 72) * root.f
+                    Text {
+                        id: dateText
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, header.textRoom - (root.dayBig ? dateRow.seasonSize + dateRow.spacing : 0) - (root.analog ? 220 * root.f : 0))
+                        text: root.now.toLocaleDateString(Qt.locale("nl_NL"), "d MMMM yyyy")
+                              + (root.dayBig ? "  ·  " + root.season.name : "")
+                        font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
+                        elide: Text.ElideRight
+                    }
+                    // Seizoen: groot picto (of foto als 'Iconen als foto' aan staat)
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.now.toLocaleDateString(Qt.locale("nl_NL"), "d MMMM yyyy")
-                              + (root.dayBig ? "  ·  " + root.season.name + (dateRow.seasonShown ? "" : " " + root.season.icon) : "")
-                              + (root.analog && !dateRow.seasonShown ? "  ·  " + Qt.formatTime(root.now, "HH:mm") + " uur" : "")
-                        font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
+                        visible: root.dayBig && !dateRow.seasonShown
+                        text: root.season.icon
+                        font.family: root.emojiFont
+                        font.pixelSize: dateRow.seasonSize * 0.8
                     }
                     TilePhoto {
                         id: seasonPic
                         anchors.verticalCenter: parent.verticalCenter
-                        width: (root.dayBig ? 64 : 52) * root.f; height: width
+                        width: dateRow.seasonSize; height: width
                         radius: width * 0.25
                         shade: false
                         source: dateRow.seasonPhoto
@@ -233,7 +264,7 @@ Rectangle {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: root.analog && dateRow.seasonShown
+                        visible: root.analog
                         text: "·  " + Qt.formatTime(root.now, "HH:mm") + " uur"
                         font.pixelSize: (root.dayBig ? 50 : 40) * root.f; color: root.soft
                     }
@@ -247,6 +278,7 @@ Rectangle {
         }
 
         Row {
+            id: headerRight
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 20 * root.s
             // Spraakbediening: tik en zeg een opdracht
@@ -298,20 +330,51 @@ Rectangle {
                     id: musicRow
                     anchors.centerIn: parent
                     spacing: 14 * root.s
-                    Text {
+                    // Speelt: bewegende staafjes. Speelt niet: muzieknoot.
+                    Row {
+                        visible: root.radioRow >= 0
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.radioRow >= 0 ? "■" : "🎵"
-                        font.family: root.radioRow >= 0 ? "" : root.emojiFont
-                        font.pixelSize: 40 * root.f
-                        color: root.radioRow >= 0 || root.contrast ? "#FFFFFF" : root.green
+                        spacing: 5 * root.s
+                        height: 40 * root.f
+                        Repeater {
+                            model: 3
+                            delegate: Rectangle {
+                                required property int index
+                                anchors.bottom: parent.bottom
+                                width: 9 * root.s; radius: 3 * root.s
+                                color: root.contrast ? "#FFE14D" : "#FFFFFF"
+                                height: 14 * root.f
+                                SequentialAnimation on height {
+                                    running: root.radioRow >= 0 && root.radioPlaying && root.page === "home"; loops: Animation.Infinite
+                                    NumberAnimation { to: (26 + index * 7) * root.f; duration: 300 + index * 90 }
+                                    NumberAnimation { to: 12 * root.f; duration: 300 + index * 90 }
+                                }
+                            }
+                        }
                     }
                     Text {
+                        visible: root.radioRow < 0
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.radioRow >= 0 ? root.radioName : root.daypartStation
-                        font.pixelSize: 36 * root.f; font.bold: true
-                        color: root.radioRow >= 0 || root.contrast ? "#FFFFFF" : root.green
-                        elide: Text.ElideRight
-                        width: Math.min(implicitWidth, 360 * root.s)
+                        text: "🎵"
+                        font.family: root.emojiFont
+                        font.pixelSize: 40 * root.f
+                        color: root.contrast ? "#FFFFFF" : root.green
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text {
+                            text: root.radioRow >= 0 ? root.radioName : root.daypartStation
+                            font.pixelSize: 32 * root.f; font.bold: true
+                            color: root.radioRow >= 0 || root.contrast ? "#FFFFFF" : root.green
+                            elide: Text.ElideRight
+                            width: Math.min(implicitWidth, 300 * root.s)
+                        }
+                        // Duidelijk wat een tik doet
+                        Text {
+                            text: root.radioRow >= 0 ? "speelt · tik = stop" : "tik = aanzetten"
+                            font.pixelSize: 22 * root.f
+                            color: root.radioRow >= 0 || root.contrast ? "#DDF5E6" : root.soft
+                        }
                     }
                 }
                 TapHandler {
@@ -335,9 +398,17 @@ Rectangle {
                 border.width: 3 * root.s
                 Text {
                     anchors.centerIn: parent
-                    text: root.radioVolume <= 0 ? "🔇" : root.radioVolume < 0.5 ? "🔉" : "🔊"
+                    // Geen doorgestreepte luidspreker: die leek op 'radio uit'. Volume als getal.
+                    text: root.radioVolume < 0.5 ? "🔉" : "🔊"
                     font.family: root.emojiFont
-                    font.pixelSize: 42 * root.f
+                    font.pixelSize: 38 * root.f
+                    anchors.verticalCenterOffset: -8 * root.f
+                }
+                Text {
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 * root.f }
+                    text: Math.round(root.radioVolume * 100) + "%"
+                    font.pixelSize: 18 * root.f; font.bold: true
+                    color: root.contrast || root.glass ? "#FFFFFF" : root.green
                 }
                 TapHandler {
                     gesturePolicy: TapHandler.ReleaseWithinBounds
@@ -402,9 +473,9 @@ Rectangle {
     }
     readonly property var tickerItem: tickerItems.length > 0 ? tickerItems[tickerIndex % tickerItems.length] : null
     // Lichtkrant: alle koppen (en mededelingen) lopen achter elkaar voorbij
-    readonly property bool marquee: cfg.news !== false && cfg.newsMarquee !== false && news.headlines.length > 0
+    readonly property bool marquee: cfg.news !== false && cfg.newsMarquee !== false && cfg.marqueeMode !== "wissel" && news.headlines.length > 0
     Timer {
-        interval: 9000; repeat: true; running: root.tickerItems.length > 1 && !root.marquee
+        interval: Math.max(4, root.cfg.marqueeSeconds || 9) * 1000; repeat: true; running: root.tickerItems.length > 1 && !root.marquee
         onTriggered: tickerFade.restart()
     }
     SequentialAnimation {
@@ -539,10 +610,15 @@ Rectangle {
             Text {
                 id: messageText
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 text: root.tickerItem ? root.tickerItem.title : ""
                 font.pixelSize: 38 * root.f
                 font.bold: messageBar.isNews
                 color: root.contrast ? "#FFFFFF" : messageBar.isNews ? "#FFFFFF" : root.ink
+                // Hele kop tonen: lange koppen op twee regels en zo nodig iets kleiner
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap; maximumLineCount: 2
+                fontSizeMode: Text.Fit; minimumPixelSize: 22 * root.f
                 elide: Text.ElideRight
             }
             Text {
@@ -688,7 +764,9 @@ Rectangle {
 
     // ---------- Inhoud ----------
     RowLayout {
-        anchors { left: parent.left; right: parent.right; top: party.visible ? party.bottom : messageBar.visible ? messageBar.bottom : header.bottom; bottom: parent.bottom; margins: 48 * root.s; topMargin: 24 * root.s }
+        anchors { left: parent.left; right: parent.right; top: party.visible ? party.bottom : messageBar.visible ? messageBar.bottom : header.bottom; bottom: parent.bottom; margins: 48 * root.s; topMargin: 24 * root.s
+                  // Ruimte onderaan voor het Unsplash-label, zodat het nergens over de tekst valt
+                  bottomMargin: (creditPill.visible ? 64 : 48) * root.s }
         spacing: 32 * root.s
 
         // Links: nu, straks en de tegels
@@ -736,11 +814,35 @@ Rectangle {
                             Layout.fillWidth: true
                             text: root.current ? root.current.title : ""
                             font.pixelSize: Math.min(80 * root.f, nowCard.height * 0.26); font.bold: true; color: root.ink
-                            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                            wrapMode: Text.WordWrap; maximumLineCount: root.fullText ? 3 : 2; elide: Text.ElideRight
+                            Layout.maximumHeight: nowCard.height * 0.5
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 36 * root.f
                         }
-                        Text {
-                            text: root.current ? root.timeRange(root.current) : ""
-                            font.pixelSize: Math.min(52 * root.f, nowCard.height * 0.15); color: root.ink
+                        Row {
+                            spacing: 24 * root.s
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.current ? root.timeRange(root.current) : ""
+                                font.pixelSize: Math.min(52 * root.f, nowCard.height * 0.15); color: root.ink
+                            }
+                            // Resterende tijd (beheer: Startscherm › Dagplanning)
+                            Rectangle {
+                                id: leftPill
+                                visible: leftLabel.text !== ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: leftLabel.implicitWidth + 36 * root.s
+                                height: leftLabel.implicitHeight + 12 * root.s
+                                radius: height / 2
+                                color: root.contrast ? "#000000" : "#66FFFFFF"
+                                border.color: root.contrast ? "#FFE14D" : "transparent"; border.width: root.lineWidth
+                                Text {
+                                    id: leftLabel
+                                    anchors.centerIn: parent
+                                    text: root.leftText(root.current)
+                                    font.pixelSize: Math.min(40 * root.f, nowCard.height * 0.12); font.bold: true
+                                    color: root.contrast ? "#FFFFFF" : root.ink
+                                }
+                            }
                         }
                         Text {
                             Layout.fillWidth: true
@@ -816,8 +918,13 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
+                            height: root.fullText ? 78 * root.f : implicitHeight
                             text: root.next ? root.next.title : ""
                             font.pixelSize: 50 * root.f; font.bold: true; color: root.ink
+                            verticalAlignment: Text.AlignVCenter
+                            // Hele titel tonen: zo nodig op twee regels en iets kleiner
+                            wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 24 * root.f
                             elide: Text.ElideRight
                         }
                     }
@@ -850,9 +957,12 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
+                            height: root.fullText ? 78 * root.f : implicitHeight
                             text: (agenda.todayMenu.dish || "") + (agenda.todayMenu.note ? " " + agenda.todayMenu.note : "")
                             font.pixelSize: 38 * root.f; font.bold: true; color: root.ink
-                            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                            wrapMode: Text.WordWrap; maximumLineCount: root.fullText ? 3 : 2; elide: Text.ElideRight
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 20 * root.f
                         }
                     }
                 }
@@ -1008,9 +1118,14 @@ Rectangle {
                         }
                         Text {
                             Layout.fillWidth: true
+                            Layout.fillHeight: root.fullText
                             text: modelData.title
                             font.pixelSize: (isNow ? 40 : 36) * root.f; font.bold: isNow; color: root.ink
                             font.strikeout: isPast
+                            verticalAlignment: Text.AlignVCenter
+                            // Hele titel tonen: zo nodig op twee regels en iets kleiner
+                            wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
+                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 22 * root.f
                             elide: Text.ElideRight
                         }
                         Text {
@@ -1202,6 +1317,12 @@ Rectangle {
             if (selfTest === "agenda") {
                 agenda.setTestTime("10:30")
                 console.info("Agenda test: now " + agenda.currentIndex + " title " + (root.current ? root.current.title : "-") + " next " + (root.next ? root.next.title : "-"))
+            } else if (selfTest === "v015") {
+                agenda.setTestTime("10:30")
+                news.loadSample()
+                agenda.setTestSetting("marqueeMode", "wissel")
+                console.info("V015: radio " + (root.radioRow >= 0 ? "on" : "off") + " photoIcons " + photoIcons.enabled + " left " + root.leftText(root.current)
+                             + " marquee " + root.marquee + " ticker " + root.tickerItems.length + " helloFits " + (helloText.width <= header.textRoom + 1))
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1457,8 +1578,8 @@ Rectangle {
         id: creditPill
         z: 80
         visible: root.page === "home" && root.photoCredits.length > 0
-        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 24 * root.s; bottomMargin: 6 * root.s }
-        width: creditRow.implicitWidth + 32 * root.s; height: 40 * root.s
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 48 * root.s; bottomMargin: 12 * root.s }
+        width: creditRow.implicitWidth + 32 * root.s; height: 42 * root.s
         radius: height / 2
         color: creditTap.pressed ? "#CC000000" : "#8C000000"
         border.color: "#55FFFFFF"; border.width: 1
@@ -1782,8 +1903,15 @@ Rectangle {
         return false
     }
     readonly property string daypartNow: agenda.daypart
+    // Bij het opstarten de radio niet vanzelf aanzetten (beheer: Radio aan bij opstarten)
+    property bool musicReady: false
+    Timer {
+        interval: 90000; running: true
+        onTriggered: root.musicReady = true
+    }
     onDaypartNowChanged: {
         if (!music.auto) return
+        if (!musicReady && cfg.radioAtStart !== true) { console.info("Daypart music: not at startup"); return }
         console.info("Daypart music: " + daypartNow + " " + daypartStation)
         if (daypartNow === "nacht" || daypartStation === "") stopRadio()
         else if (radioName !== daypartStation) playDaypart()

@@ -9,6 +9,7 @@
 
 #include <QCommandLineParser>
 #include <QFile>
+#include <QLockFile>
 #include <QMutex>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -213,6 +214,18 @@ std::unique_ptr<InputSystem> createInputSystem()
 
 int main(int argc, char *argv[])
 {
+    // Maar één PP Kiosk tegelijk: twee kopieën (bv. autostart + taak, of een herstart
+    // die de oude nog niet heeft afgesloten) spelen de radio dubbel af (echo).
+    // Bij een herstart wachten we even tot de oude kopie weg is.
+    static QLockFile *instanceLock = nullptr;
+    if (qEnvironmentVariableIsEmpty("BIGSCREEN_SELFTEST")) {
+        QDir().mkpath(appDataDir());
+        instanceLock = new QLockFile(appDataDir() + QStringLiteral("/ppkiosk.lock"));
+        instanceLock->setStaleLockTime(0);
+        if (!instanceLock->tryLock(10000))
+            return 0;   // er draait al een PP Kiosk
+    }
+
     // Log zo vroeg mogelijk opzetten, nog voor QGuiApplication, zodat ook een
     // mislukte start van Qt zelf (platform-plugin, grafische backend) in het log komt.
     {

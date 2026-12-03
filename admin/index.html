@@ -372,15 +372,24 @@ a{color:var(--groen)}
     <select id="sClock"><option value="digitaal">Cijfers (09:30)</option><option value="analoog">Wijzerklok (groot, met wijzers)</option></select>
 
     <span>Dag en seizoen</span>
-    <label class="toggle"><input type="checkbox" id="sDayBig"> Dag, datum en seizoen groot bovenaan ("Vrijdag 27 november · herfst")</label>
+    <label class="toggle"><input type="checkbox" id="sDayBig"> Dag, datum en seizoen groot bovenaan ("Vrijdag 27 november · herfst"), met een groot seizoensplaatje</label>
+
+    <span>Activiteiten</span>
+    <div>
+      <label class="toggle"><input type="checkbox" id="sNowLeft"> Bij NU tonen hoe lang het nog duurt ("nog 3 uur")</label>
+      <label class="toggle"><input type="checkbox" id="sFullText"> Lange namen helemaal tonen (op twee regels en zo nodig iets kleiner, niet afkappen met …)</label>
+    </div>
 
     <span>Nieuws</span>
     <div>
       <label class="toggle"><input type="checkbox" id="sNews"> Laatste nieuws van de NOS op het startscherm</label>
-      <label class="toggle"><input type="checkbox" id="sMarquee"> Als lichtkrant: alle koppen lopen achter elkaar voorbij (uit: één kop tegelijk, wisselt met de mededelingen)</label>
-      <label style="display:block;margin-top:6px">Snelheid van de lichtkrant: <b id="marqueeVal"></b>
+      <label style="display:block;margin-top:6px">Hoe de koppen verschijnen
+        <select id="sMarqueeMode"><option value="lopend">Lichtkrant: alle koppen lopen achter elkaar voorbij</option><option value="wissel">Rustig: één kop tegelijk, wisselt per kop</option></select></label>
+      <label id="marqueeSpeedBox" style="display:block;margin-top:6px">Snelheid van de lichtkrant: <b id="marqueeVal"></b>
         <input type="range" id="sMarqueeSpeed" min="30" max="200" step="10" style="width:100%"></label>
-      <p class="hint">Tik op een kop in de lichtkrant: dat bericht opent. Mededelingen lopen mee in de lichtkrant.</p>
+      <label id="marqueeSecBox" style="display:block;margin-top:6px">Elke kop blijft staan: <b id="marqueeSecVal"></b>
+        <input type="range" id="sMarqueeSeconds" min="4" max="30" step="1" style="width:100%"></label>
+      <p class="hint">Tik op een kop: dat bericht opent. Mededelingen lopen mee. Bij "Rustig" staat de hele kop in beeld (lange koppen op twee regels).</p>
     </div>
   </div>
   <p class="hint">Mededelingen typ je bij <a href="#" data-go="agenda">Dagplanning</a>.</p>
@@ -420,7 +429,8 @@ a{color:var(--groen)}
         <label>Avond <select id="sMusAvond" style="width:auto"></select></label>
       </div>
       <label class="toggle" style="margin-top:8px"><input type="checkbox" id="sMusAuto"> Vanzelf aanzetten als het dagdeel begint ('s nachts uit)</label>
-      <p class="hint">Bovenin het startscherm staat een knop om de zender van nu aan of uit te zetten.</p>
+      <label class="toggle"><input type="checkbox" id="sRadioAtStart"> Ook meteen aanzetten als de kiosk opstart</label>
+      <p class="hint">Standaard gaat de radio bij het opstarten niet vanzelf aan; pas bij het volgende dagdeel. Bovenin het startscherm staat een knop om de zender van nu aan of uit te zetten.</p>
     </div>
     <label for="sRadioRegion">Lokale radio</label>
     <div>
@@ -1050,9 +1060,10 @@ $('addSpecial').onclick = () => { data.special.push({title: '', date: '', icon: 
 
 // ---------- Scherm ----------
 const S = {sName: 'name', sSpeak: 'speak', sChime: 'chime', sScale: 'textScale', sContrast: 'contrast', sSaver: 'screensaverMinutes', sRadioSaver: 'radioSaverMinutes',
-           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarquee: 'newsMarquee', sMarqueeSpeed: 'marqueeSpeed', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
+           sSaverPres: 'screensaverPresentation', sNightFrom: 'nightFrom', sNightTo: 'nightTo', sNightMode: 'nightMode', sDinner: 'dinnerTime', sNews: 'news', sGames: 'games', sRemind: 'remindMinutes', sRemindSound: 'remindSound', sWeatherTile: 'weatherTile', sHolidays: 'holidays', sBigButtons: 'bigButtons', sSeasonDecor: 'seasonDecor', sClock: 'clockStyle', sDayBig: 'dayBig', sParty: 'party', sNightDim: 'nightDim', sWatchdog: 'watchdog', sOffline: 'offline', sRelax: 'relax', sSaverFade: 'saverFade', sRadioRegion: 'radioRegion', sReadAloud: 'readAloud', sTalkTile: 'talkTile', sTalkAlert: 'talkAlert', sTravelTile: 'travelTile', sTrafficUrl: 'trafficUrl', sTilePres: 'tilePres', sTileStream: 'tileStream', sTileLinks: 'tileLinks', sTilePhotos: 'tilePhotos', sPhotoIcons: 'photoIcons', sMarqueeMode: 'marqueeMode', sMarqueeSpeed: 'marqueeSpeed', sMarqueeSeconds: 'marqueeSeconds', sRadioAtStart: 'radioAtStart', sNowLeft: 'nowLeft', sFullText: 'fullText', sTheme: 'theme', sVoice: 'voice', sGlass: 'glassTransparency'};
 async function renderScreen(){
-  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  const s = data.settings = Object.assign({speak: false, chime: true, textScale: 1, contrast: false, screensaverMinutes: 5, radioSaverMinutes: 1, screensaverPresentation: 'Menu van de week', dinnerTime: '17:00', news: true, games: true, voice: false, remindMinutes: 0, remindSound: true, weatherTile: false, holidays: true, bigButtons: false, seasonDecor: false, clockStyle: 'digitaal', dayBig: false, party: true, nightDim: 88, watchdog: true, offline: false, relax: true, saverFade: true, radioRegion: '', readAloud: true, talkTile: false, talkAlert: true, travelTile: false, trafficUrl: '', tilePres: true, tileStream: true, tileLinks: true, tilePhotos: false, photoIcons: false, newsMarquee: true, marqueeSpeed: 80, marqueeMode: 'lopend', marqueeSeconds: 9, radioAtStart: false, nowLeft: true, fullText: true, ovStop: '', ovStopName: '', nsStation: '', nsStationName: '', glassTransparency: 80, theme: 'standaard', nightFrom: '', nightTo: '', nightMode: 'dim', name: ''}, data.settings || {});
+  if (s.newsMarquee === false) { s.marqueeMode = 'wissel'; s.newsMarquee = true; }   // oude schakelaar 'lichtkrant uit' = één kop tegelijk
   try {
     const p = await api('GET', null, '/api/presentations');
     $('sSaverPres').innerHTML = '<option value="">De eerste presentatie</option>' + p.items.map(x => `<option value="${esc(x.name)}">${esc(x.title)}</option>`).join('');
@@ -1069,7 +1080,7 @@ async function renderScreen(){
 for (const [id, k] of Object.entries(S)) {
   $(id).addEventListener('input', () => {
     const el = $(id);
-    data.settings[k] = el.type === 'checkbox' ? el.checked : (k === 'textScale' || k === 'screensaverMinutes' || k === 'radioSaverMinutes' || k === 'glassTransparency' || k === 'remindMinutes' || k === 'nightDim' || k === 'marqueeSpeed') ? +el.value : el.value;
+    data.settings[k] = el.type === 'checkbox' ? el.checked : (k === 'textScale' || k === 'screensaverMinutes' || k === 'radioSaverMinutes' || k === 'glassTransparency' || k === 'remindMinutes' || k === 'nightDim' || k === 'marqueeSpeed' || k === 'marqueeSeconds') ? +el.value : el.value;
     changed(); if (k === 'name') showName(); showGlass(); $('nightDimVal').textContent = $('sNightDim').value + '%';
   });
 }
@@ -1232,10 +1243,14 @@ $('photoIconsClear').onclick = async () => {
 function showMarquee(){
   const v = +$('sMarqueeSpeed').value;
   $('marqueeVal').textContent = v <= 50 ? 'rustig' : v <= 100 ? 'gewoon' : v <= 150 ? 'vlot' : 'snel';
-  $('sMarqueeSpeed').disabled = !$('sMarquee').checked;
+  $('marqueeSecVal').textContent = $('sMarqueeSeconds').value + ' seconden';
+  const rolling = $('sMarqueeMode').value !== 'wissel';
+  $('marqueeSpeedBox').hidden = !rolling;
+  $('marqueeSecBox').hidden = rolling;
 }
 $('sMarqueeSpeed').addEventListener('input', showMarquee);
-$('sMarquee').addEventListener('input', showMarquee);
+$('sMarqueeSeconds').addEventListener('input', showMarquee);
+$('sMarqueeMode').addEventListener('input', () => { data.settings.newsMarquee = true; showMarquee(); });
 $('tilePhotoNow').onclick = async () => {
   if (dirty) { alert('Druk eerst op Opslaan.'); return; }
   if (!$('sTilePhotos').checked) { alert('Zet eerst "Foto in plaats van icoon" aan en druk op Opslaan.'); return; }
