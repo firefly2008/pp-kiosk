@@ -88,7 +88,7 @@ QJsonObject Agenda::defaultAgenda()
 {
     // Voorbeeld-dag, zodat het scherm na installatie niet leeg is
     return QJsonObject{
-        {QStringLiteral("version"), 3},
+        {QStringLiteral("version"), 4},
         {QStringLiteral("items"), QJsonArray{
              item("07:30", "08:00", "Opstaan en aankleden", "👕", "#A7D8F0"),
              item("08:00", "08:45", "Ontbijt", "🍞", "#F6C85F"),
@@ -154,6 +154,15 @@ void Agenda::load()
                 m_data.insert(QStringLiteral("version"), 3);
                 save();
                 qInfo() << "Agenda: upgraded to version 3";
+            }
+            // Versie 4 (0.15): standaard weer picto's in plaats van foto's als iconen
+            if (m_data.value(QStringLiteral("version")).toInt() < 4) {
+                QJsonObject settings = m_data.value(QStringLiteral("settings")).toObject();
+                settings.insert(QStringLiteral("photoIcons"), false);
+                m_data.insert(QStringLiteral("settings"), settings);
+                m_data.insert(QStringLiteral("version"), 4);
+                save();
+                qInfo() << "Agenda: upgraded to version 4 (picto's)";
             }
             return;
         }
@@ -332,6 +341,11 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         {QStringLiteral("photoIcons"), si.value(QStringLiteral("photoIcons")).toBool(false)},
         {QStringLiteral("newsMarquee"), si.value(QStringLiteral("newsMarquee")).toBool(true)},
         {QStringLiteral("marqueeSpeed"), qBound(30, si.value(QStringLiteral("marqueeSpeed")).toInt(80), 200)},
+        {QStringLiteral("marqueeMode"), si.value(QStringLiteral("marqueeMode")).toString() == QLatin1String("wissel") ? QStringLiteral("wissel") : QStringLiteral("lopend")},
+        {QStringLiteral("marqueeSeconds"), qBound(4, si.value(QStringLiteral("marqueeSeconds")).toInt(9), 30)},
+        {QStringLiteral("radioAtStart"), si.value(QStringLiteral("radioAtStart")).toBool(false)},
+        {QStringLiteral("nowLeft"), si.value(QStringLiteral("nowLeft")).toBool(true)},
+        {QStringLiteral("fullText"), si.value(QStringLiteral("fullText")).toBool(true)},
         {QStringLiteral("name"), si.value(QStringLiteral("name")).toString().trimmed().left(40)},
         {QStringLiteral("speak"), si.value(QStringLiteral("speak")).toBool(false)},
         {QStringLiteral("chime"), si.value(QStringLiteral("chime")).toBool(true)},
@@ -410,7 +424,7 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
     }
     // Foto's op de tegels kiest de kiosk zelf (Unsplash): de huidige foto's houden
     settings.insert(QStringLiteral("tilePhotoFiles"), m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("tilePhotoFiles")).toObject());
-    m_data = QJsonObject{{QStringLiteral("version"), 3}, {QStringLiteral("items"), items}, {QStringLiteral("messages"), messages},
+    m_data = QJsonObject{{QStringLiteral("version"), 4}, {QStringLiteral("items"), items}, {QStringLiteral("messages"), messages},
                          {QStringLiteral("menu"), menu}, {QStringLiteral("birthdays"), birthdays}, {QStringLiteral("special"), special},
                          {QStringLiteral("relax"), relax}, {QStringLiteral("favorites"), favorites},
                          {QStringLiteral("settings"), settings}};
@@ -527,7 +541,9 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("readAloud"), true}, {QStringLiteral("talkTile"), false}, {QStringLiteral("talkAlert"), true}, {QStringLiteral("travelTile"), false},
         {QStringLiteral("tilePres"), true}, {QStringLiteral("tileStream"), true}, {QStringLiteral("tileLinks"), true},
         {QStringLiteral("tilePhotos"), false}, {QStringLiteral("photoIcons"), false},
-        {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80}};
+        {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80},
+        {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
+        {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }
