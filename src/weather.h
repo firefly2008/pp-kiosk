@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
+#include <functional>
+
 #include <QNetworkAccessManager>
 #include <QJsonObject>
 #include <QObject>
@@ -44,6 +46,12 @@ public:
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void searchPlaces(const QString &query);
     Q_INVOKABLE void choosePlace(int index);
+    // Beheerpagina: woonplaats zoeken (JSON {results:[{name,detail,lat,lon}]}) en kiezen
+    void searchPlacesJson(const QString &query, const std::function<void(int, QByteArray)> &done);
+    void setPlace(const QString &name, double lat, double lon);
+    // Woonplaats vergeten: weer opnieuw zelf zoeken via het internetadres
+    void autoPlace();
+    bool placeChosen() const { return m_settings.value(QStringLiteral("weather/chosen")).toBool(); }
 
     static QString describe(int code);
     static QString iconFor(int code, bool day);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "adminserver.h"
+#include "weather.h"
 
 #include <QBuffer>
 #include <QImage>
@@ -1234,6 +1235,41 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
         };
         if (path == QLatin1String("/api/ov/search")) m_transit->searchStops(q, done);
         else m_transit->searchStations(q, done);
+        return;
+    }
+    if (m_weather && path == QLatin1String("/api/weather/search") && method == "GET") {
+        const QString q = QUrlQuery(p.url).queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded).trimmed().left(60);
+        if (q.size() < 2) {
+            error(QStringLiteral("Typ minstens 2 letters."));
+            return;
+        }
+        QPointer<QTcpSocket> sock(socket);
+        m_weather->searchPlacesJson(q, [this, sock](int status, const QByteArray &json) {
+            if (sock) respond(sock, status, "application/json", json);
+        });
+        return;
+    }
+    if (m_weather && path == QLatin1String("/api/weather")) {
+        if (method == "PUT" || method == "POST") {
+            const QJsonObject o = QJsonDocument::fromJson(body).object();
+            if (o.value(QStringLiteral("auto")).toBool()) {
+                m_weather->autoPlace();
+            } else {
+                const QString name = o.value(QStringLiteral("name")).toString().trimmed().left(80);
+                const double lat = o.value(QStringLiteral("lat")).toDouble(1000);
+                const double lon = o.value(QStringLiteral("lon")).toDouble(1000);
+                if (name.isEmpty() || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                    error(QStringLiteral("Kies een plaats uit de lijst."));
+                    return;
+                }
+                m_weather->setPlace(name, lat, lon);
+            }
+        }
+        const QJsonObject o{{QStringLiteral("place"), m_weather->place()},
+                            {QStringLiteral("chosen"), m_weather->placeChosen()},
+                            {QStringLiteral("available"), m_weather->available()},
+                            {QStringLiteral("summary"), m_weather->summary()}};
+        respond(socket, 200, "application/json", QJsonDocument(o).toJson(QJsonDocument::Compact));
         return;
     }
     if (m_transit && path == QLatin1String("/api/ns/key")) {
