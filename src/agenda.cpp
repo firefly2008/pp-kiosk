@@ -364,6 +364,7 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         {QStringLiteral("calm"), si.value(QStringLiteral("calm")).toBool(false)},
         {QStringLiteral("radioButton"), si.value(QStringLiteral("radioButton")).toBool(true)},
         {QStringLiteral("gameScore"), si.value(QStringLiteral("gameScore")).toBool(false)},
+        {QStringLiteral("foodTap"), si.value(QStringLiteral("foodTap")).toBool(true)},
         {QStringLiteral("games"), si.value(QStringLiteral("games")).toBool(true)},
         {QStringLiteral("glassTransparency"), qBound(50, si.value(QStringLiteral("glassTransparency")).toInt(80), 95)},
         {QStringLiteral("voice"), si.value(QStringLiteral("voice")).toBool(false)},
@@ -426,6 +427,17 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
             if (known.contains(page) && !seen.contains(page)) { seen << page; order.append(page); }
         }
         settings.insert(QStringLiteral("tileOrder"), order);
+    }
+    // Ontspanning: onderdelen die de begeleiding heeft uitgezet (alleen bekende onderdelen, elk één keer)
+    {
+        static const QStringList relaxKeys{QStringLiteral("adem"), QStringLiteral("natuur"), QStringLiteral("gym"), QStringLiteral("muziek"),
+                                           QStringLiteral("zingen"), QStringLiteral("verhalen"), QStringLiteral("dieren")};
+        QJsonArray off;
+        for (const QJsonValue &v : si.value(QStringLiteral("relaxOff")).toArray()) {
+            const QString k = v.toString();
+            if (relaxKeys.contains(k) && !off.contains(k)) off.append(k);
+        }
+        settings.insert(QStringLiteral("relaxOff"), off);
     }
     // Foto's op de tegels kiest de kiosk zelf (Unsplash): de huidige foto's houden
     settings.insert(QStringLiteral("tilePhotoFiles"), m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("tilePhotoFiles")).toObject());
@@ -549,7 +561,9 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("newsMarquee"), true}, {QStringLiteral("marqueeSpeed"), 80},
         {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
         {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
-        {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false}};
+        {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false},
+        {QStringLiteral("relaxOff"), QVariantList()}};
+        {QStringLiteral("foodTap"), true}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }
@@ -644,6 +658,45 @@ QVariantList Agenda::itemsFor(const QDate &date) const
     QVariantList out;
     for (const QJsonObject &o : list) {
         out.append(o.toVariantMap());
+    }
+    return out;
+}
+
+QVariantList Agenda::week() const
+{
+    QVariantList out;
+    const QDate first = QDate::currentDate();
+    const QJsonArray menu = m_data.value(QStringLiteral("menu")).toArray();
+    const bool holidays = m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("holidays")).toBool(true);
+    for (int i = 0; i < 7; ++i) {
+        const QDate d = first.addDays(i);
+        const QString md = d.toString(QStringLiteral("MM-dd"));
+        const QString ymd = d.toString(Qt::ISODate);
+        QStringList feest;
+        for (const QJsonValue &v : m_data.value(QStringLiteral("birthdays")).toArray()) {
+            const QJsonObject o = v.toObject();
+            if (o.value(QStringLiteral("date")).toString() == md) {
+                feest.append(QStringLiteral("🎂 ") + o.value(QStringLiteral("name")).toString());
+            }
+        }
+        for (const QJsonValue &v : m_data.value(QStringLiteral("special")).toArray()) {
+            const QJsonObject o = v.toObject();
+            const QString date = o.value(QStringLiteral("date")).toString();
+            if (date == md || date == ymd) {
+                const QString icon = o.value(QStringLiteral("icon")).toString();
+                feest.append((icon.isEmpty() ? QStringLiteral("🎉") : icon) + QLatin1Char(' ') + o.value(QStringLiteral("title")).toString());
+            }
+        }
+        const auto holiday = holidays ? holidayFor(d) : QPair<QString, QString>();
+        if (!holiday.first.isEmpty()) {
+            feest.append((holiday.second.isEmpty() ? QStringLiteral("🎉") : holiday.second) + QLatin1Char(' ') + holiday.first);
+        }
+        out.append(QVariantMap{
+            {QStringLiteral("date"), ymd},
+            {QStringLiteral("items"), i == 0 ? m_today : itemsFor(d)},
+            {QStringLiteral("dish"), menu.at(d.dayOfWeek() - 1).toObject().value(QStringLiteral("dish")).toString()},
+            {QStringLiteral("feest"), feest},
+        });
     }
     return out;
 }

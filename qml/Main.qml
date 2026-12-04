@@ -973,7 +973,13 @@ Rectangle {
                         }
                     }
                 }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (root.tapSpeak) speaker.say("Vandaag eten we " + agenda.todayMenu.dish + " " + (agenda.todayMenu.note || "")) }
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: {
+                        if (root.tapSpeak) speaker.say("Vandaag eten we " + agenda.todayMenu.dish + " " + (agenda.todayMenu.note || ""))
+                        root.openMenuBoard()
+                    }
+                }
             }
             }
 
@@ -1073,11 +1079,36 @@ Rectangle {
             color: root.card
             border.color: root.line; border.width: root.lineWidth
 
+            // Tik op de kaart (niet op een regel met voorlezen): de hele week op één scherm
+            TapHandler {
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+            }
             Text {
                 id: dayTitle
                 anchors { left: parent.left; top: parent.top; margins: 32 * root.s }
                 text: "Mijn dag"
                 font.pixelSize: 48 * root.f; font.bold: true; color: root.ink
+            }
+            Rectangle {
+                id: weekChip
+                anchors { right: parent.right; verticalCenter: dayTitle.verticalCenter; rightMargin: 28 * root.s }
+                width: weekText.implicitWidth + 44 * root.s
+                height: 64 * root.s
+                radius: height / 2
+                color: weekTap.pressed ? Qt.darker(root.card, 1.1) : "transparent"
+                border.color: root.contrast ? "#FFE14D" : root.green; border.width: 3 * root.s
+                Text {
+                    id: weekText
+                    anchors.centerIn: parent
+                    text: "Week ›"
+                    font.pixelSize: 30 * root.f; font.bold: true; color: root.contrast ? "#FFE14D" : root.green
+                }
+                TapHandler {
+                    id: weekTap
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+                }
             }
 
             ListView {
@@ -1087,6 +1118,10 @@ Rectangle {
                 spacing: 10 * root.s
                 model: root.items
                 boundsBehavior: Flickable.StopAtBounds
+                // Tik op een lege plek in de lijst (of op een regel als voorlezen uit staat): weekoverzicht
+                TapHandler {
+                    onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+                }
                 // Huidige (of volgende) activiteit in beeld houden
                 readonly property int focusRow: agenda.currentIndex >= 0 ? agenda.currentIndex : agenda.nextIndex
                 onFocusRowChanged: Qt.callLater(showFocus)
@@ -1158,6 +1193,7 @@ Rectangle {
                     // Tik op een regel: voorlezen (beheer: Dagstructuur > Herinneringen > Voorlezen bij tikken)
                     TapHandler {
                         gesturePolicy: TapHandler.ReleaseWithinBounds
+                        enabled: root.tapSpeak   // uit: tik gaat naar de kaart (weekoverzicht)
                         onTapped: if (root.tapSpeak) speaker.say("Om " + modelData.start + ": " + modelData.title + (modelData.note ? ". " + modelData.note : ""))
                     }
                 }
@@ -1310,7 +1346,7 @@ Rectangle {
         anchors.fill: parent
         active: root.page !== "home"
         sourceComponent: root.page === "stream" ? streamPage : root.page === "presentations" ? presentationPage
-                         : root.page === "shortcuts" ? shortcutsPage : root.page === "games" ? gamesPage : root.page === "news" ? newsPage : root.page === "weather" ? weatherPage : root.page === "relax" ? relaxPage : root.page === "talk" ? talkPage : root.page === "travel" ? travelPage : null
+                         : root.page === "shortcuts" ? shortcutsPage : root.page === "games" ? gamesPage : root.page === "news" ? newsPage : root.page === "weather" ? weatherPage : root.page === "relax" ? relaxPage : root.page === "talk" ? talkPage : root.page === "travel" ? travelPage : root.page === "week" ? weekPage : null
         // Zachte overgang: scherm komt iets naar voren en wordt zichtbaar
         onLoaded: pageIn.restart()
         ParallelAnimation {
@@ -1324,6 +1360,7 @@ Rectangle {
     Component { id: talkPage; TalkScreen { s: root.s; onBack: root.page = "home" } }
     Component { id: travelPage; TravelScreen { s: root.s; home: root; onBack: root.page = "home" } }
     Component { id: relaxPage; RelaxScreen { s: root.s; home: root; onBack: root.page = "home" } }
+    Component { id: weekPage; WeekScreen { s: root.s; home: root; onBack: root.page = "home" } }
     Component { id: weatherPage; WeatherScreen { s: root.s; onBack: root.page = "home" } }
     Component { id: newsPage; NewsScreen { s: root.s; current: root.newsIndex; onBack: root.page = "home" } }
     Component { id: presentationPage; PresentationScreen { s: root.s; onBack: root.page = "home" } }
@@ -1383,12 +1420,27 @@ Rectangle {
                 const before = board.lastAlert.status
                 board.ack(id, "Rooktest")
                 console.info("V016: calm " + root.calm + " news " + root.showNews + " alert " + before + " seen " + (board.lastAlert.seenBy === "Rooktest"))
+            } else if (selfTest === "v018relax") {
+                agenda.setTestSetting("relaxOff", ["adem", "gym", "dieren"])
+                root.page = "relax"
+                const it = pageLoader.item
+                const keys = it ? it.sections.map(x => x.key).join(",") : "none"
+                const first = it ? it.section : "none"
+                agenda.setTestSetting("relaxOff", ["adem", "natuur", "gym", "muziek", "zingen", "verhalen", "dieren"])
+                console.info("V018 relax: shown " + keys + " first " + first + " tile " + root.tileOn("relax"))
             } else if (selfTest === "v017") {
                 agenda.setTestSetting("calm", true)
                 const chip = root.showRadioButton && root.chipStation !== ""
                 agenda.setTestSetting("radioButton", false)
                 const hidden = !(root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== ""))
                 console.info("V017: calm " + root.calm + " chip " + chip + " radio " + (root.radioRow >= 0 ? "on" : "off") + " hidden " + hidden + " station " + root.chipStation)
+            } else if (selfTest === "foodtap") {
+                const opened = root.openMenuBoard()
+                const show = pageLoader.item && pageLoader.item.show ? pageLoader.item.show.folder : ""
+                root.page = "home"
+                agenda.setTestSetting("foodTap", false)
+                const off = !root.openMenuBoard() && root.page === "home"
+                console.info("Foodtap: opens " + (opened ? show : "nothing") + " off " + off)
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1492,6 +1544,8 @@ Rectangle {
                 console.info("Stats test: Rooktest " + stats.countOf("tile", "Rooktest"))
             } else if (selfTest === "backup") {
                 admin.backupTest()
+            } else if (selfTest === "week") {
+                root.page = "week"
             } else if (selfTest === "login") {
                 admin.loginTest()
             } else if (selfTest === "glassboard") {
@@ -1865,12 +1919,20 @@ Rectangle {
     }
     // Welke tegels op het startscherm staan
     function tileOn(page) {
-        return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || cfg.relax !== false)
+        return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || (cfg.relax !== false && (cfg.relaxOff || []).length < 7))
             && (page !== "talk" || cfg.talkTile === true) && (page !== "travel" || (cfg.travelTile === true && (!!cfg.ovStop || !!cfg.nsStation)))
             && (page !== "presentations" || cfg.tilePres !== false) && (page !== "stream" || cfg.tileStream !== false)
             && (page !== "shortcuts" || cfg.tileLinks !== false)
     }
     // Unsplash-foto's die nu in beeld zijn, met fotograaf en links (zo vraagt Unsplash het)
+    // Tik op "Vandaag eten": open de presentatie "Menu van de week" (vandaag eerst); uit te zetten in beheer
+    function openMenuBoard() {
+        if (cfg.foodTap === false) return false
+        if (!presentations.list.find(x => x.folder === "Menu van de week")) return false
+        stats.count("tile", "Vandaag eten")
+        root.page = "presentations"
+        return pageLoader.item ? pageLoader.item.startNamed("Menu van de week") : false
+    }
     readonly property var tileNames: ({ presentations: "Presentaties", stream: "Kijk & luister", shortcuts: "Snelkoppelingen", games: "Spelletjes",
                                         relax: "Ontspanning", talk: "Praatkaart", travel: "Onderweg", weather: "Weer" })
     readonly property var photoCredits: {
@@ -2054,6 +2116,8 @@ Rectangle {
         } else if (has("welke dag", "voor dag", "datum")) {
             key = "dag"
             answer = "Het is " + new Date().toLocaleDateString(Qt.locale("nl_NL"), "dddd d MMMM") + "."
+        } else if (has("mijn week", "deze week", "weekoverzicht")) {
+            key = "week"; root.page = "week"; answer = "Hier is je week."
         } else if (has("spelletje", "memory", "puzzel")) {
             key = "spelletjes"; root.page = "games"; answer = "Veel plezier met de spelletjes!"
         } else if (has("presentaties")) {

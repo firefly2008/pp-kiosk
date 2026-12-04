@@ -20,7 +20,8 @@ Rectangle {
     readonly property color rowBg: glass ? "#14FFFFFF" : "#F2F4F7"
     required property real s
     required property var home
-    property string section: "adem"
+    // Eerste onderdeel dat aan staat (uitgezette onderdelen staan niet op het scherm)
+    property string section: sections.length > 0 ? sections[0].key : ""
     signal back()
 
     readonly property color glassCard: glass ? "#1FFFFFFF" : "#FFFFFF"
@@ -28,7 +29,7 @@ Rectangle {
     readonly property color mint: glass ? "#8BE9C0" : "#2E8B57"
     readonly property string emojiFont: Qt.platform.os === "windows" ? "Segoe UI Emoji" : "Noto Color Emoji"
 
-    readonly property var sections: [
+    readonly property var allSections: [
         { key: "adem", icon: "🌬️", title: "Ademhalen" },
         { key: "natuur", icon: "🌧️", title: "Natuurgeluiden" },
         { key: "gym", icon: "🪑", title: "Stoelgym" },
@@ -37,6 +38,13 @@ Rectangle {
         { key: "verhalen", icon: "📖", title: "Verhalen" },
         { key: "dieren", icon: "🦁", title: "Dieren live" }
     ]
+    // Aan/uit per onderdeel in het beheer (Inhoud › Ontspanning & spellen)
+    readonly property var relaxOff: agenda.settings.relaxOff || []
+    readonly property var sections: allSections.filter(x => relaxOff.indexOf(x.key) < 0)
+    onSectionsChanged: {
+        if (!sections.some(x => x.key === section)) section = sections.length > 0 ? sections[0].key : ""
+        if (sections.length === 0) Qt.callLater(page.back)   // alles uitgezet: terug naar het startscherm
+    }
     function links(group) { return agenda.relaxLinks.filter(l => l.group === group) }
     function openLink(url, title) {
         page.home.stopRadio()
