@@ -1,5 +1,10 @@
 [
   {
+    "version": "0.18.0",
+    "date": "2026-12-04",
+    "notes": [
+      "Woonplaats voor het weer zelf kiezen: Beheer › Startscherm › Tegels › \"Woonplaats voor het weer\". Typ je plaats, klik Zoeken en kies uit de lijst. Met \"Automatisch (via internet)\" zoekt de kiosk de plaats weer zelf.",
+      "De gekozen woonplaats geldt voor alle kiosken op deze pc. Het weer bovenaan en op de tegel Weer wordt meteen ververst."
     "version": "0.19.0",
     "date": "2026-12-04",
     "notes": [
