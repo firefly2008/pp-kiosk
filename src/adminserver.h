@@ -18,6 +18,7 @@ class RadioModel;
 class MessageBoard;
 class CalendarFeed;
 class Transit;
+class Weather;
 class PhotoIcons;
 class Presentations;
 class Shortcuts;
@@ -59,6 +60,8 @@ public:
     void setCalendar(CalendarFeed *calendar) { m_calendar = calendar; }
     void setTransit(Transit *transit) { m_transit = transit; }
     void setPhotoIcons(PhotoIcons *icons) { m_photoIcons = icons; }
+    // Woonplaats voor het weer (Startscherm › Tegels)
+    void setWeather(Weather *weather) { m_weather = weather; }
     // Rooktest: back-up maken en meteen terugzetten (zonder herstart)
     Q_INVOKABLE void backupTest();
     // Rooktest: vaste inlog instellen, goed en fout proberen, weer weghalen
@@ -117,6 +120,7 @@ private:
     CalendarFeed *m_calendar = nullptr;
     Transit *m_transit = nullptr;
     PhotoIcons *m_photoIcons = nullptr;
+    Weather *m_weather = nullptr;
     qint64 m_startedAt = QDateTime::currentSecsSinceEpoch();
     Stats *m_stats = nullptr;
     QQuickWindow *m_window = nullptr;
