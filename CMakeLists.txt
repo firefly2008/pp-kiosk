@@ -103,7 +103,8 @@ set(PPKIOSK_QML_FILES qml/Main.qml qml/StreamScreen.qml qml/PresentationScreen.q
         qml/WordSearch.qml
         qml/TilePhoto.qml
         qml/SudokuGame.qml
-        qml/ColorGame.qml)
+        qml/ColorGame.qml
+        qml/WeekScreen.qml)
 foreach(qml_file IN LISTS PPKIOSK_QML_FILES)
     get_filename_component(qml_name ${qml_file} NAME)
     set_source_files_properties(${qml_file} PROPERTIES QT_RESOURCE_ALIAS ${qml_name})

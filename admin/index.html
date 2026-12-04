@@ -370,6 +370,15 @@ a{color:var(--groen)}
     <div class="tile" data-page="travel"><span class="ti">🚌</span><label class="toggle"><input type="checkbox" id="sTravelTile"> <b>Onderweg</b> <span class="hint">vertrektijden dichtbij en verkeer. Staat pas op het scherm als er een <a href="#" data-go="travel">halte of station</a> is gekozen.</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
     <div class="tile" data-page="weather"><span class="ti">⛅</span><label class="toggle"><input type="checkbox" id="sWeatherTile"> <b>Weer</b> <span class="hint">vandaag en de komende dagen</span></label><span class="tmove"><button data-mv="-1" aria-label="Omhoog">↑</button><button data-mv="1" aria-label="Omlaag">↓</button></span></div>
   </div>
+  <div class="card set" id="weatherCard">
+    <span>Woonplaats voor het weer</span>
+    <div>
+      <p class="hint">Nu: <b id="wPlaceShow">…</b> <span id="wPlaceInfo"></span></p>
+      <div class="usearch"><input type="search" id="wQuery" placeholder="Typ je woonplaats, bijv. Amersfoort"><button id="wGo">Zoeken</button></div>
+      <div id="wResults" class="pickres"></div>
+      <p class="hint">Geldt voor deze pc (alle kiosken). Het weer staat bovenaan het startscherm en op de tegel Weer. <button id="wAuto">Automatisch (via internet)</button></p>
+    </div>
+  </div>
   <div class="card set">
     <span>Foto's op de tegels</span>
     <div>
@@ -1472,6 +1481,7 @@ function showTab(t){
   if (t === 'keys') loadKeys();
   if (t === 'board') loadPushHint();
   if (t === 'travel') loadTravel();
+  if (t === 'tiles') loadWeather();
   if (t === 'board') loadBoard();
   clearInterval(liveTimer); liveTimer = null;
   if (t === 'kiosks') { renderKiosks(); loadStatus(); liveShot(); liveTimer = setInterval(liveShot, 3000); }
@@ -1717,6 +1727,34 @@ $('pushSave').onclick = async () => {
 $('pushTest').onclick = async () => { $('pushInfo').textContent = 'Bezig…'; try { const j = await api('POST', {}, '/api/alert/push'); $('pushInfo').textContent = j.message; } catch (e) { $('pushInfo').textContent = e.message; } };
 $('pushOff').onclick = async () => { if (!confirm('Telefoonmeldingen uitzetten?')) return; try { await api('PUT', {url: ''}, '/api/alert/push'); loadKeys(); } catch (e) { alert(e.message); } };
 $('nsKeySave').onclick = async () => { try { const j = await api('PUT', {key: $('nsKey').value.trim()}, '/api/ns/key'); $('nsKey').value = ''; $('nsKeyInfo').textContent = j.set ? '✓ Opgeslagen.' : '✓ Sleutel verwijderd.'; loadKeys(); } catch (e) { alert(e.message); } };
+
+// ---------- Woonplaats voor het weer ----------
+function showWeather(j){
+  $('wPlaceShow').textContent = j.place || 'nog niet bekend';
+  $('wPlaceInfo').textContent = (j.chosen ? '(zelf gekozen)' : '(automatisch, via internet)') + (j.summary ? ' · ' + j.summary : '');
+}
+async function loadWeather(){ try { showWeather(await api('GET', null, '/api/weather')); } catch (e) { $('wPlaceShow').textContent = '?'; } }
+async function weatherSearch(){
+  const q = $('wQuery').value.trim(), box = $('wResults');
+  box.innerHTML = '<p class="hint">Zoeken…</p>';
+  try {
+    const j = await api('GET', null, '/api/weather/search?q=' + encodeURIComponent(q));
+    box.innerHTML = j.results.map(r => `<button data-lat="${r.lat}" data-lon="${r.lon}" data-name="${esc(r.name)}">${esc(r.name)}${r.detail ? ' <span class="hint">' + esc(r.detail) + '</span>' : ''}</button>`).join('') || '<p class="hint">Niets gevonden.</p>';
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$('wGo').onclick = weatherSearch;
+$('wQuery').addEventListener('keydown', e => { if (e.key === 'Enter') weatherSearch(); });
+$('wResults').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-lat]'); if (!b) return;
+  try {
+    showWeather(await api('PUT', {name: b.dataset.name, lat: +b.dataset.lat, lon: +b.dataset.lon}, '/api/weather'));
+    $('wResults').innerHTML = ''; $('wQuery').value = '';
+    setTimeout(loadWeather, 4000);
+  } catch (err) { alert(err.message); }
+});
+$('wAuto').onclick = async () => {
+  try { showWeather(await api('PUT', {auto: true}, '/api/weather')); setTimeout(loadWeather, 4000); } catch (e) { alert(e.message); }
+};
 
 // ---------- Versie bovenin ----------
 async function loadVersion(){

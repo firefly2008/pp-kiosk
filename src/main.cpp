@@ -340,6 +340,7 @@ int main(int argc, char *argv[])
     PhotoIcons photoIcons(&agenda);
     ctx->setContextProperty(QStringLiteral("photoIcons"), &photoIcons);
     admin.setPhotoIcons(&photoIcons);
+    admin.setWeather(&weather);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &stats, &Stats::flush);
     Listener listener;
     ctx->setContextProperty(QStringLiteral("listener"), &listener);
