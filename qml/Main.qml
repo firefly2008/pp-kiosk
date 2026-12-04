@@ -1073,11 +1073,36 @@ Rectangle {
             color: root.card
             border.color: root.line; border.width: root.lineWidth
 
+            // Tik op de kaart (niet op een regel met voorlezen): de hele week op één scherm
+            TapHandler {
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+            }
             Text {
                 id: dayTitle
                 anchors { left: parent.left; top: parent.top; margins: 32 * root.s }
                 text: "Mijn dag"
                 font.pixelSize: 48 * root.f; font.bold: true; color: root.ink
+            }
+            Rectangle {
+                id: weekChip
+                anchors { right: parent.right; verticalCenter: dayTitle.verticalCenter; rightMargin: 28 * root.s }
+                width: weekText.implicitWidth + 44 * root.s
+                height: 64 * root.s
+                radius: height / 2
+                color: weekTap.pressed ? Qt.darker(root.card, 1.1) : "transparent"
+                border.color: root.contrast ? "#FFE14D" : root.green; border.width: 3 * root.s
+                Text {
+                    id: weekText
+                    anchors.centerIn: parent
+                    text: "Week ›"
+                    font.pixelSize: 30 * root.f; font.bold: true; color: root.contrast ? "#FFE14D" : root.green
+                }
+                TapHandler {
+                    id: weekTap
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+                }
             }
 
             ListView {
@@ -1087,6 +1112,10 @@ Rectangle {
                 spacing: 10 * root.s
                 model: root.items
                 boundsBehavior: Flickable.StopAtBounds
+                // Tik op een lege plek in de lijst (of op een regel als voorlezen uit staat): weekoverzicht
+                TapHandler {
+                    onTapped: { console.info("Day card tapped: week"); stats.count("tile", "Mijn week"); root.page = "week" }
+                }
                 // Huidige (of volgende) activiteit in beeld houden
                 readonly property int focusRow: agenda.currentIndex >= 0 ? agenda.currentIndex : agenda.nextIndex
                 onFocusRowChanged: Qt.callLater(showFocus)
@@ -1158,6 +1187,7 @@ Rectangle {
                     // Tik op een regel: voorlezen (beheer: Dagstructuur > Herinneringen > Voorlezen bij tikken)
                     TapHandler {
                         gesturePolicy: TapHandler.ReleaseWithinBounds
+                        enabled: root.tapSpeak   // uit: tik gaat naar de kaart (weekoverzicht)
                         onTapped: if (root.tapSpeak) speaker.say("Om " + modelData.start + ": " + modelData.title + (modelData.note ? ". " + modelData.note : ""))
                     }
                 }
@@ -1310,7 +1340,7 @@ Rectangle {
         anchors.fill: parent
         active: root.page !== "home"
         sourceComponent: root.page === "stream" ? streamPage : root.page === "presentations" ? presentationPage
-                         : root.page === "shortcuts" ? shortcutsPage : root.page === "games" ? gamesPage : root.page === "news" ? newsPage : root.page === "weather" ? weatherPage : root.page === "relax" ? relaxPage : root.page === "talk" ? talkPage : root.page === "travel" ? travelPage : null
+                         : root.page === "shortcuts" ? shortcutsPage : root.page === "games" ? gamesPage : root.page === "news" ? newsPage : root.page === "weather" ? weatherPage : root.page === "relax" ? relaxPage : root.page === "talk" ? talkPage : root.page === "travel" ? travelPage : root.page === "week" ? weekPage : null
         // Zachte overgang: scherm komt iets naar voren en wordt zichtbaar
         onLoaded: pageIn.restart()
         ParallelAnimation {
@@ -1324,6 +1354,7 @@ Rectangle {
     Component { id: talkPage; TalkScreen { s: root.s; onBack: root.page = "home" } }
     Component { id: travelPage; TravelScreen { s: root.s; home: root; onBack: root.page = "home" } }
     Component { id: relaxPage; RelaxScreen { s: root.s; home: root; onBack: root.page = "home" } }
+    Component { id: weekPage; WeekScreen { s: root.s; home: root; onBack: root.page = "home" } }
     Component { id: weatherPage; WeatherScreen { s: root.s; onBack: root.page = "home" } }
     Component { id: newsPage; NewsScreen { s: root.s; current: root.newsIndex; onBack: root.page = "home" } }
     Component { id: presentationPage; PresentationScreen { s: root.s; onBack: root.page = "home" } }
@@ -1492,6 +1523,8 @@ Rectangle {
                 console.info("Stats test: Rooktest " + stats.countOf("tile", "Rooktest"))
             } else if (selfTest === "backup") {
                 admin.backupTest()
+            } else if (selfTest === "week") {
+                root.page = "week"
             } else if (selfTest === "login") {
                 admin.loginTest()
             } else if (selfTest === "glassboard") {
@@ -2054,6 +2087,8 @@ Rectangle {
         } else if (has("welke dag", "voor dag", "datum")) {
             key = "dag"
             answer = "Het is " + new Date().toLocaleDateString(Qt.locale("nl_NL"), "dddd d MMMM") + "."
+        } else if (has("mijn week", "deze week", "weekoverzicht")) {
+            key = "week"; root.page = "week"; answer = "Hier is je week."
         } else if (has("spelletje", "memory", "puzzel")) {
             key = "spelletjes"; root.page = "games"; answer = "Veel plezier met de spelletjes!"
         } else if (has("presentaties")) {

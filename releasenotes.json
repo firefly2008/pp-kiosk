@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.19.0",
+    "date": "2026-12-04",
+    "notes": [
+      "Mijn week: tik op \"Mijn dag\" (of op de knop \"Week ›\") en je ziet vandaag en de 6 dagen erna op één scherm, zonder scrollen. Per dag de activiteiten met tijd en pictogram, verjaardagen en feestdagen, en het eten. Volgt het gekozen thema; na 3 minuten vanzelf terug naar het startscherm.",
+      "Lange namen worden in het weekoverzicht niet afgekapt: ze lopen door op een tweede regel. Heeft een dag veel activiteiten, dan worden de regels kleiner zodat alles past.",
+      "Spraak: \"mijn week\" opent het weekoverzicht."
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2026-12-03",
     "notes": [
