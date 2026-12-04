@@ -167,7 +167,8 @@ bool Weather::apply(const QJsonObject &o)
     return true;
 }
 
-void Weather::searchPlaces(const QString &query)
+// Open-Meteo geocoding: plaatsen met deze naam (Nederlandse namen)
+static QNetworkReply *geocode(QNetworkAccessManager &network, const QString &query)
 {
     QUrl url(QStringLiteral("https://geocoding-api.open-meteo.com/v1/search"));
     QUrlQuery q;
@@ -177,24 +178,76 @@ void Weather::searchPlaces(const QString &query)
     url.setQuery(q);
     QNetworkRequest request(url);
     request.setTransferTimeout(8000);
-    QNetworkReply *reply = m_network.get(request);
+    return network.get(request);
+}
+
+static QVariantList parsePlaces(const QByteArray &raw)
+{
+    QVariantList list;
+    const QJsonArray results = QJsonDocument::fromJson(raw).object().value(QStringLiteral("results")).toArray();
+    for (const QJsonValue &v : results) {
+        const QJsonObject r = v.toObject();
+        QStringList where{r.value(QStringLiteral("admin1")).toString(), r.value(QStringLiteral("country")).toString()};
+        where.removeAll(QString());
+        list.append(QVariantMap{
+            {QStringLiteral("name"), r.value(QStringLiteral("name")).toString()},
+            {QStringLiteral("detail"), where.join(QStringLiteral(", "))},
+            {QStringLiteral("lat"), r.value(QStringLiteral("latitude")).toDouble()},
+            {QStringLiteral("lon"), r.value(QStringLiteral("longitude")).toDouble()},
+        });
+    }
+    return list;
+}
+
+void Weather::searchPlaces(const QString &query)
+{
+    QNetworkReply *reply = geocode(m_network, query);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        m_places.clear();
-        const QJsonArray results = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("results")).toArray();
-        for (const QJsonValue &v : results) {
-            const QJsonObject r = v.toObject();
-            QStringList where{r.value(QStringLiteral("admin1")).toString(), r.value(QStringLiteral("country")).toString()};
-            where.removeAll(QString());
-            m_places.append(QVariantMap{
-                {QStringLiteral("name"), r.value(QStringLiteral("name")).toString()},
-                {QStringLiteral("detail"), where.join(QStringLiteral(", "))},
-                {QStringLiteral("lat"), r.value(QStringLiteral("latitude")).toDouble()},
-                {QStringLiteral("lon"), r.value(QStringLiteral("longitude")).toDouble()},
-            });
-        }
+        m_places = parsePlaces(reply->readAll());
         Q_EMIT placesChanged();
     });
+}
+
+void Weather::searchPlacesJson(const QString &query, const std::function<void(int, QByteArray)> &done)
+{
+    QNetworkReply *reply = geocode(m_network, query);
+    connect(reply, &QNetworkReply::finished, this, [reply, done] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            done(502, QJsonDocument(QJsonObject{{QStringLiteral("error"), QStringLiteral("Zoeken lukt nu niet. Is er internet?")}}).toJson(QJsonDocument::Compact));
+            return;
+        }
+        const QJsonObject o{{QStringLiteral("results"), QJsonArray::fromVariantList(parsePlaces(reply->readAll()))}};
+        done(200, QJsonDocument(o).toJson(QJsonDocument::Compact));
+    });
+}
+
+void Weather::setPlace(const QString &name, double lat, double lon)
+{
+    m_settings.setValue(QStringLiteral("weather/lat"), lat);
+    m_settings.setValue(QStringLiteral("weather/lon"), lon);
+    m_settings.setValue(QStringLiteral("weather/place"), name);
+    m_settings.setValue(QStringLiteral("weather/chosen"), true);
+    m_settings.setValue(QStringLiteral("weather/enabled"), true);
+    m_available = false;
+    qInfo().noquote() << "Weather: place set to" << name;
+    Q_EMIT changed();
+    if (m_offline) {
+        return;
+    }
+    fetch();
+}
+
+void Weather::autoPlace()
+{
+    m_settings.remove(QStringLiteral("weather/lat"));
+    m_settings.remove(QStringLiteral("weather/lon"));
+    m_settings.remove(QStringLiteral("weather/place"));
+    m_settings.remove(QStringLiteral("weather/chosen"));
+    m_available = false;
+    Q_EMIT changed();
+    refresh();
 }
 
 void Weather::choosePlace(int index)
@@ -203,12 +256,7 @@ void Weather::choosePlace(int index)
         return;
     }
     const QVariantMap p = m_places.at(index).toMap();
-    m_settings.setValue(QStringLiteral("weather/lat"), p.value(QStringLiteral("lat")));
-    m_settings.setValue(QStringLiteral("weather/lon"), p.value(QStringLiteral("lon")));
-    m_settings.setValue(QStringLiteral("weather/place"), p.value(QStringLiteral("name")));
-    m_settings.setValue(QStringLiteral("weather/enabled"), true);
-    Q_EMIT changed();
-    fetch();
+    setPlace(p.value(QStringLiteral("name")).toString(), p.value(QStringLiteral("lat")).toDouble(), p.value(QStringLiteral("lon")).toDouble());
 }
 
 QString Weather::describe(int code)
