@@ -562,7 +562,7 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
         {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
         {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false},
-        {QStringLiteral("relaxOff"), QVariantList()}};
+        {QStringLiteral("relaxOff"), QVariantList()},
         {QStringLiteral("foodTap"), true}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
