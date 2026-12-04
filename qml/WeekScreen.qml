@@ -251,7 +251,7 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: console.info("Week screen opened: " + days.length + " days, fits " + fits() + ", today " + (days.length ? days[0].items.length : 0) + " items")   // aantal vandaag hangt af van de weekdag: niet in de rooktest
+    Component.onCompleted: console.info("Week screen opened: " + days.length + " days, fits " + fits() + ", today " + (days.length ? days[0].items.length : 0) + " items")
     // Rooktest: past alles zonder scrollen?
     function fits() {
         for (let i = 0; i < days.length; ++i) {
