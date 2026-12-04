@@ -428,6 +428,17 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         }
         settings.insert(QStringLiteral("tileOrder"), order);
     }
+    // Ontspanning: onderdelen die de begeleiding heeft uitgezet (alleen bekende onderdelen, elk één keer)
+    {
+        static const QStringList relaxKeys{QStringLiteral("adem"), QStringLiteral("natuur"), QStringLiteral("gym"), QStringLiteral("muziek"),
+                                           QStringLiteral("zingen"), QStringLiteral("verhalen"), QStringLiteral("dieren")};
+        QJsonArray off;
+        for (const QJsonValue &v : si.value(QStringLiteral("relaxOff")).toArray()) {
+            const QString k = v.toString();
+            if (relaxKeys.contains(k) && !off.contains(k)) off.append(k);
+        }
+        settings.insert(QStringLiteral("relaxOff"), off);
+    }
     // Foto's op de tegels kiest de kiosk zelf (Unsplash): de huidige foto's houden
     settings.insert(QStringLiteral("tilePhotoFiles"), m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("tilePhotoFiles")).toObject());
     m_data = QJsonObject{{QStringLiteral("version"), 4}, {QStringLiteral("items"), items}, {QStringLiteral("messages"), messages},
@@ -551,6 +562,7 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("marqueeMode"), QStringLiteral("lopend")}, {QStringLiteral("marqueeSeconds"), 9},
         {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
         {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false},
+        {QStringLiteral("relaxOff"), QVariantList()}};
         {QStringLiteral("foodTap"), true}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
