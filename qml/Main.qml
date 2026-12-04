@@ -1383,6 +1383,14 @@ Rectangle {
                 const before = board.lastAlert.status
                 board.ack(id, "Rooktest")
                 console.info("V016: calm " + root.calm + " news " + root.showNews + " alert " + before + " seen " + (board.lastAlert.seenBy === "Rooktest"))
+            } else if (selfTest === "v018relax") {
+                agenda.setTestSetting("relaxOff", ["adem", "gym", "dieren"])
+                root.page = "relax"
+                const it = pageLoader.item
+                const keys = it ? it.sections.map(x => x.key).join(",") : "none"
+                const first = it ? it.section : "none"
+                agenda.setTestSetting("relaxOff", ["adem", "natuur", "gym", "muziek", "zingen", "verhalen", "dieren"])
+                console.info("V018 relax: shown " + keys + " first " + first + " tile " + root.tileOn("relax"))
             } else if (selfTest === "v017") {
                 agenda.setTestSetting("calm", true)
                 const chip = root.showRadioButton && root.chipStation !== ""
@@ -1865,7 +1873,7 @@ Rectangle {
     }
     // Welke tegels op het startscherm staan
     function tileOn(page) {
-        return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || cfg.relax !== false)
+        return (page !== "games" || cfg.games !== false) && (page !== "weather" || cfg.weatherTile === true) && (page !== "relax" || (cfg.relax !== false && (cfg.relaxOff || []).length < 7))
             && (page !== "talk" || cfg.talkTile === true) && (page !== "travel" || (cfg.travelTile === true && (!!cfg.ovStop || !!cfg.nsStation)))
             && (page !== "presentations" || cfg.tilePres !== false) && (page !== "stream" || cfg.tileStream !== false)
             && (page !== "shortcuts" || cfg.tileLinks !== false)
