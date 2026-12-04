@@ -251,7 +251,7 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: console.info("Week screen opened: " + days.length + " days, today " + (days.length ? days[0].items.length : 0) + " items, fits " + fits())
+    Component.onCompleted: console.info("Week screen opened: " + days.length + " days, fits " + fits() + ", today " + (days.length ? days[0].items.length : 0) + " items")
     // Rooktest: past alles zonder scrollen?
     function fits() {
         for (let i = 0; i < days.length; ++i) {

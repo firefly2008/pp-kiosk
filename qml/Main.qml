@@ -973,7 +973,13 @@ Rectangle {
                         }
                     }
                 }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (root.tapSpeak) speaker.say("Vandaag eten we " + agenda.todayMenu.dish + " " + (agenda.todayMenu.note || "")) }
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: {
+                        if (root.tapSpeak) speaker.say("Vandaag eten we " + agenda.todayMenu.dish + " " + (agenda.todayMenu.note || ""))
+                        root.openMenuBoard()
+                    }
+                }
             }
             }
 
@@ -1420,6 +1426,13 @@ Rectangle {
                 agenda.setTestSetting("radioButton", false)
                 const hidden = !(root.radioRow >= 0 || (root.showRadioButton && root.chipStation !== ""))
                 console.info("V017: calm " + root.calm + " chip " + chip + " radio " + (root.radioRow >= 0 ? "on" : "off") + " hidden " + hidden + " station " + root.chipStation)
+            } else if (selfTest === "foodtap") {
+                const opened = root.openMenuBoard()
+                const show = pageLoader.item && pageLoader.item.show ? pageLoader.item.show.folder : ""
+                root.page = "home"
+                agenda.setTestSetting("foodTap", false)
+                const off = !root.openMenuBoard() && root.page === "home"
+                console.info("Foodtap: opens " + (opened ? show : "nothing") + " off " + off)
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1904,6 +1917,14 @@ Rectangle {
             && (page !== "shortcuts" || cfg.tileLinks !== false)
     }
     // Unsplash-foto's die nu in beeld zijn, met fotograaf en links (zo vraagt Unsplash het)
+    // Tik op "Vandaag eten": open de presentatie "Menu van de week" (vandaag eerst); uit te zetten in beheer
+    function openMenuBoard() {
+        if (cfg.foodTap === false) return false
+        if (!presentations.list.find(x => x.folder === "Menu van de week")) return false
+        stats.count("tile", "Vandaag eten")
+        root.page = "presentations"
+        return pageLoader.item ? pageLoader.item.startNamed("Menu van de week") : false
+    }
     readonly property var tileNames: ({ presentations: "Presentaties", stream: "Kijk & luister", shortcuts: "Snelkoppelingen", games: "Spelletjes",
                                         relax: "Ontspanning", talk: "Praatkaart", travel: "Onderweg", weather: "Weer" })
     readonly property var photoCredits: {
