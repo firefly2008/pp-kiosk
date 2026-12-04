@@ -650,6 +650,45 @@ QVariantList Agenda::itemsFor(const QDate &date) const
     return out;
 }
 
+QVariantList Agenda::week() const
+{
+    QVariantList out;
+    const QDate first = QDate::currentDate();
+    const QJsonArray menu = m_data.value(QStringLiteral("menu")).toArray();
+    const bool holidays = m_data.value(QStringLiteral("settings")).toObject().value(QStringLiteral("holidays")).toBool(true);
+    for (int i = 0; i < 7; ++i) {
+        const QDate d = first.addDays(i);
+        const QString md = d.toString(QStringLiteral("MM-dd"));
+        const QString ymd = d.toString(Qt::ISODate);
+        QStringList feest;
+        for (const QJsonValue &v : m_data.value(QStringLiteral("birthdays")).toArray()) {
+            const QJsonObject o = v.toObject();
+            if (o.value(QStringLiteral("date")).toString() == md) {
+                feest.append(QStringLiteral("🎂 ") + o.value(QStringLiteral("name")).toString());
+            }
+        }
+        for (const QJsonValue &v : m_data.value(QStringLiteral("special")).toArray()) {
+            const QJsonObject o = v.toObject();
+            const QString date = o.value(QStringLiteral("date")).toString();
+            if (date == md || date == ymd) {
+                const QString icon = o.value(QStringLiteral("icon")).toString();
+                feest.append((icon.isEmpty() ? QStringLiteral("🎉") : icon) + QLatin1Char(' ') + o.value(QStringLiteral("title")).toString());
+            }
+        }
+        const auto holiday = holidays ? holidayFor(d) : QPair<QString, QString>();
+        if (!holiday.first.isEmpty()) {
+            feest.append((holiday.second.isEmpty() ? QStringLiteral("🎉") : holiday.second) + QLatin1Char(' ') + holiday.first);
+        }
+        out.append(QVariantMap{
+            {QStringLiteral("date"), ymd},
+            {QStringLiteral("items"), i == 0 ? m_today : itemsFor(d)},
+            {QStringLiteral("dish"), menu.at(d.dayOfWeek() - 1).toObject().value(QStringLiteral("dish")).toString()},
+            {QStringLiteral("feest"), feest},
+        });
+    }
+    return out;
+}
+
 void Agenda::setTestTime(const QString &time)
 {
     m_testTime = validTime(time) ? time : QString();
