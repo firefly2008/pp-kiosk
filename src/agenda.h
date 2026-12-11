@@ -69,6 +69,8 @@ public:
     // Afspraken uit een gekoppelde agenda (Google Agenda): alleen-lezen, per datum
     void setExternal(const QList<QJsonObject> &items);
     Q_INVOKABLE void setTestSetting(const QString &key, const QVariant &value);
+    // Eén instelling wijzigen en bewaren (vanuit de kiosk zelf, bijv. menubord uit na verwijderen)
+    void setSetting(const QString &key, const QJsonValue &value);
     Q_INVOKABLE QString testPhoto();
     Q_INVOKABLE QString holidayName(const QString &isoDate) const { return holidayFor(QDate::fromString(isoDate, Qt::ISODate)).first; }
     // Kleine dingen die het scherm onthoudt (bijvoorbeeld het radiovolume), in settings.ini onder "ui/"
