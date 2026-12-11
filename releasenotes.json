@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.20.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Toelichting bij een activiteit (Beheer › Vandaag & week, bv. Lunch: \"Pannenkoeken\") staat nu in kleine letters onder de titel op het startscherm: in Mijn dag, op de NU-kaart en bij STRAKS.",
+      "Lange toelichting wordt niet afgekapt: de regel in Mijn dag wordt hoger, op de NU-kaart wordt de tekst zo nodig iets kleiner."
+    ]
+  },
+  {
     "version": "0.19.0",
     "date": "2026-12-04",
     "notes": [
