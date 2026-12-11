@@ -37,6 +37,8 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QDir>
+#include <QUrl>
+#include <functional>
 #include <QImage>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -904,6 +906,10 @@ void AdminServer::dispatch(QTcpSocket *socket, Pending &p)
             return;
         }
         if (path == QLatin1String("/api/presentation") && method == "DELETE") {
+            // "Menu van de week" maakt de kiosk zelf: eerst uitzetten, anders komt hij binnen een minuut terug
+            if (pres == MenuBoard::folderName()) {
+                m_agenda->setSetting(QStringLiteral("menuBoard"), false);
+            }
             if (m_presentations->remove(pres)) {
                 respond(socket, 200, "application/json", okJson.toByteArray());
             } else {
@@ -1570,4 +1576,38 @@ void AdminServer::uploadTest()
         s->deleteLater();
     });
     s->connectToHost(QHostAddress::LocalHost, m_server.serverPort());
+}
+
+// Rooktest: een eigen presentatie en "Menu van de week" verwijderen via de beheerpagina; het menubord mag niet terugkomen
+void AdminServer::deleteTest()
+{
+    if (!m_presentations) {
+        return;
+    }
+    const QString root = m_presentations->root();
+    QDir(root).mkpath(QStringLiteral("Weg ermee"));
+    QFile::copy(QStringLiteral(":/food/soep.jpg"), root + QStringLiteral("/Weg ermee/1.jpg"));
+    m_presentations->refresh();
+    const auto send = [this](const QByteArray &name, std::function<void(const QByteArray &)> done) {
+        auto *s = new QTcpSocket(this);
+        connect(s, &QTcpSocket::connected, s, [s, name] {
+            s->write("DELETE /api/presentation?pres=" + QUrl::toPercentEncoding(QString::fromUtf8(name))
+                     + " HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\n\r\n");
+        });
+        connect(s, &QTcpSocket::disconnected, s, [s, done] {
+            const QByteArray reply = s->readAll();
+            s->deleteLater();
+            done(reply.left(12).mid(9));
+        });
+        s->connectToHost(QHostAddress::LocalHost, m_server.serverPort());
+    };
+    send("Weg ermee", [this, send, root](const QByteArray &own) {
+        send(MenuBoard::folderName().toUtf8(), [this, root, own](const QByteArray &board) {
+            m_agenda->setTestTime(QStringLiteral("12:34"));   // agenda verandert: het menubord zou zich nu opnieuw maken
+            qInfo().noquote() << "Delete test: own" << QString::fromLatin1(own) << "gone" << !QFileInfo::exists(root + QStringLiteral("/Weg ermee"))
+                              << "board" << QString::fromLatin1(board) << "gone" << !QFileInfo::exists(root + QLatin1Char('/') + MenuBoard::folderName())
+                              << "setting" << m_agenda->settings().value(QStringLiteral("menuBoard")).toBool()
+                              << "listed" << m_presentations->list().size();
+        });
+    });
 }

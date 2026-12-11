@@ -127,6 +127,7 @@ Rectangle {
         // Foto in plaats van icoon (schakelaar "Alle iconen als foto"); een eigen plaatje blijft staan
         property string word: it ? (it.photoWord || it.title || "") : ""
         property string query: ""
+        property bool crop: false       // foto vullend (bijv. eten), anders passend
         readonly property string photo: root.photoOn && !(it && it.imageUrl) && word !== "" ? (photoIcons.revision, photoIcons.url(word, query)) : ""
         readonly property bool hasPhoto: photo !== "" && picPhoto.ready
         TilePhoto {
@@ -141,7 +142,8 @@ Rectangle {
             anchors.fill: parent
             visible: !!(parent.it && parent.it.imageUrl)
             source: parent.it && parent.it.imageUrl ? parent.it.imageUrl : ""
-            fillMode: Image.PreserveAspectFit
+            fillMode: pic.crop ? Image.PreserveAspectCrop : Image.PreserveAspectFit
+            clip: pic.crop
             sourceSize.width: 512
             asynchronous: true
             smooth: true
@@ -951,8 +953,11 @@ Rectangle {
                     anchors { fill: parent; leftMargin: 24 * root.s; rightMargin: 24 * root.s }
                     spacing: 18 * root.s
                     Picto {
+                        id: foodTile
                         Layout.preferredWidth: 84 * root.s; Layout.preferredHeight: 84 * root.s
-                        it: ({ icon: "🍽️", imageUrl: agenda.todayMenu.imageUrl, title: agenda.todayMenu.dish || "" })
+                        // Zelfde foto als op het menubord: eigen foto, gekozen standaardfoto of een die bij het gerecht past
+                        it: ({ icon: "🍽️", imageUrl: agenda.todayMenu.photoUrl || "", title: agenda.todayMenu.dish || "" })
+                        crop: true
                         query: (agenda.todayMenu.dish || "") + " eten"
                         size: 64 * root.s
                     }
@@ -1441,6 +1446,11 @@ Rectangle {
                 agenda.setTestSetting("foodTap", false)
                 const off = !root.openMenuBoard() && root.page === "home"
                 console.info("Foodtap: opens " + (opened ? show : "nothing") + " off " + off)
+            } else if (selfTest === "v020food") {
+                // Tegel "Vandaag eten": zelfde foto als het menubord; ververst als het weekmenu verandert
+                console.info("V020 food: photo " + (agenda.todayMenu.photoUrl.indexOf("qrc:/food/") === 0) + " tile " + (foodTile.it.imageUrl === agenda.todayMenu.photoUrl))
+            } else if (selfTest === "v020delete") {
+                admin.deleteTest()
             } else if (selfTest === "stream") {
                 root.page = "stream"
             } else if (selfTest === "presentation") {
@@ -1945,7 +1955,7 @@ Rectangle {
             if (current) words.push(current.title)
             if (next) words.push(next.title)
             for (const it of items) words.push(it.title)
-            if (agenda.todayMenu.dish && !agenda.todayMenu.imageUrl) words.push(agenda.todayMenu.dish)
+            if (agenda.todayMenu.dish && !agenda.todayMenu.photoUrl) words.push(agenda.todayMenu.dish)
             if (weather.available) words.push(weather.text)
             if (dayBig) words.push(season.name)
             const seen = {}
