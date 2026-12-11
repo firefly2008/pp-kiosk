@@ -38,6 +38,7 @@
 #include <QJsonObject>
 #include <QDir>
 #include <QUrl>
+#include <algorithm>
 #include <functional>
 #include <QImage>
 #include <QRegularExpression>
@@ -1607,7 +1608,10 @@ void AdminServer::deleteTest()
             qInfo().noquote() << "Delete test: own" << QString::fromLatin1(own) << "gone" << !QFileInfo::exists(root + QStringLiteral("/Weg ermee"))
                               << "board" << QString::fromLatin1(board) << "gone" << !QFileInfo::exists(root + QLatin1Char('/') + MenuBoard::folderName())
                               << "setting" << m_agenda->settings().value(QStringLiteral("menuBoard")).toBool()
-                              << "listed" << m_presentations->list().size();
+                              << "listed" << std::any_of(m_presentations->list().cbegin(), m_presentations->list().cend(), [](const QVariant &v) {
+                                     const QString f = v.toMap().value(QStringLiteral("folder")).toString();
+                                     return f == MenuBoard::folderName() || f == QLatin1String("Weg ermee");
+                                 });
         });
     });
 }
