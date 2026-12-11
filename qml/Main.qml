@@ -852,10 +852,13 @@ Rectangle {
                         }
                         Text {
                             Layout.fillWidth: true
-                            visible: text !== "" && nowCard.height > 380 * root.s
+                            // Toelichting altijd tonen; bij weinig ruimte kleiner in plaats van afkappen
+                            visible: text !== ""
                             text: root.current ? (root.current.note || "") : ""
-                            font.pixelSize: 38 * root.f; color: root.ink; opacity: 0.8
-                            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                            font.pixelSize: Math.min(38 * root.f, nowCard.height * 0.12); color: root.ink; opacity: 0.8
+                            wrapMode: Text.WordWrap
+                            Layout.maximumHeight: nowCard.height * 0.3
+                            fontSizeMode: Text.Fit; minimumPixelSize: 22 * root.f
                         }
                         // Hoe ver is de activiteit (balk vult zich)
                         Rectangle {
@@ -888,8 +891,10 @@ Rectangle {
             // STRAKS en VANDAAG ETEN naast elkaar
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 136 * root.f
-                Layout.maximumHeight: 136 * root.f
+                // Met toelichting bij STRAKS iets hoger, zodat die er helemaal onder past
+                readonly property real rowH: (root.next && root.next.note ? 184 : 136) * root.f
+                Layout.preferredHeight: rowH
+                Layout.maximumHeight: rowH
                 Layout.minimumHeight: 112 * root.f
                 visible: root.next !== null || !!agenda.todayMenu.dish
                 spacing: 24 * root.s
@@ -925,14 +930,23 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
-                            height: root.fullText ? 78 * root.f : implicitHeight
+                            height: root.fullText && !(root.next && root.next.note) ? 78 * root.f : implicitHeight
                             text: root.next ? root.next.title : ""
-                            font.pixelSize: 50 * root.f; font.bold: true; color: root.ink
+                            font.pixelSize: (root.next && root.next.note ? 44 : 50) * root.f; font.bold: true; color: root.ink
                             verticalAlignment: Text.AlignVCenter
                             // Hele titel tonen: zo nodig op twee regels en iets kleiner
                             wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
                             fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 34 * root.f
                             elide: Text.ElideRight
+                        }
+                        // Toelichting klein onder de titel
+                        Text {
+                            width: parent.width
+                            visible: !!(root.next && root.next.note)
+                            text: root.next ? (root.next.note || "") : ""
+                            font.pixelSize: 28 * root.f; color: root.ink; opacity: 0.75
+                            wrapMode: Text.WordWrap; maximumLineCount: 2
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 22 * root.f
                         }
                     }
                 }
@@ -1147,7 +1161,8 @@ Rectangle {
                     readonly property bool isNow: modelData.state === "now"
                     readonly property bool isPast: modelData.state === "past"
                     width: ListView.view.width
-                    height: (isNow ? 130 : 104) * root.s
+                    // Met toelichting: rij groeit mee, zodat de hele toelichting past
+                    height: Math.max((isNow ? 130 : 104) * root.s, rowText.implicitHeight + 24 * root.s)
                     radius: root.r(22)
                     color: isNow ? root.fill(modelData.color) : "transparent"
                     border.color: modelData.state === "next" ? (root.contrast ? "#FFE14D" : root.tone(modelData.color)) : (isNow && root.contrast ? "#FFFFFF" : "transparent")
@@ -1172,17 +1187,31 @@ Rectangle {
                                 size: 46 * root.s
                             }
                         }
-                        Text {
+                        Column {
+                            id: rowText
                             Layout.fillWidth: true
-                            Layout.fillHeight: root.fullText
-                            text: modelData.title
-                            font.pixelSize: (isNow ? 40 : 36) * root.f; font.bold: isNow; color: root.ink
-                            font.strikeout: isPast
-                            verticalAlignment: Text.AlignVCenter
-                            // Hele titel tonen: zo nodig op twee regels en iets kleiner
-                            wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
-                            fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 30 * root.f
-                            elide: Text.ElideRight
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 2 * root.s
+                            Text {
+                                width: parent.width
+                                height: root.fullText && !modelData.note ? Math.min(implicitHeight, 96 * root.s) : implicitHeight
+                                text: modelData.title
+                                font.pixelSize: (isNow ? 40 : 36) * root.f; font.bold: isNow; color: root.ink
+                                font.strikeout: isPast
+                                verticalAlignment: Text.AlignVCenter
+                                // Hele titel tonen: zo nodig op twee regels en iets kleiner
+                                wrapMode: root.fullText ? Text.WordWrap : Text.NoWrap; maximumLineCount: 2
+                                fontSizeMode: root.fullText ? Text.Fit : Text.FixedSize; minimumPixelSize: 30 * root.f
+                                elide: Text.ElideRight
+                            }
+                            // Toelichting (beheer: Vandaag & week), klein onder de titel, helemaal tonen
+                            Text {
+                                width: parent.width
+                                visible: !!modelData.note
+                                text: modelData.note || ""
+                                font.pixelSize: 26 * root.f; color: root.ink; opacity: 0.75
+                                wrapMode: Text.WordWrap
+                            }
                         }
                         Text {
                             visible: isPast
