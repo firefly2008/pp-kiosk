@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.21.0",
+    "date": "2026-12-13",
+    "notes": [
+      "Tegel \"Vandaag eten\" op het startscherm toont nu dezelfde foto als het menubord: je eigen foto, de gekozen standaardfoto of een foto die bij het gerecht past. Een vervangen eigen foto wordt meteen ververst.",
+      "Presentatie \"Menu van de week\" verwijderen lukt nu: de kiosk maakt hem daarna niet meer zelf opnieuw. Weer aanzetten: Beheer › Eten › Presentatie \"Menu van de week\".",
+      "Verwijderen van presentaties in het beheer werkt betrouwbaarder op Windows."
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2026-12-11",
     "notes": [
