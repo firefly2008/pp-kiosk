@@ -49,6 +49,7 @@ public:
     Q_INVOKABLE void selfTest();
     // Rooktest: een PDF van 2 pagina's uploaden en wachten tot er dia's van gemaakt zijn
     Q_INVOKABLE void uploadTest();
+    Q_INVOKABLE void deleteTest();
 
     // Keuze van diensten (tv/video, muziek, podcasts) en radiozenders op de beheerpagina
     void setMedia(const QList<AppModel *> &web, RadioModel *radio) { m_web = web; m_radio = radio; }

@@ -365,6 +365,7 @@ bool Agenda::setJson(const QByteArray &json, QString *error)
         {QStringLiteral("radioButton"), si.value(QStringLiteral("radioButton")).toBool(true)},
         {QStringLiteral("gameScore"), si.value(QStringLiteral("gameScore")).toBool(false)},
         {QStringLiteral("foodTap"), si.value(QStringLiteral("foodTap")).toBool(true)},
+        {QStringLiteral("menuBoard"), si.value(QStringLiteral("menuBoard")).toBool(true)},
         {QStringLiteral("games"), si.value(QStringLiteral("games")).toBool(true)},
         {QStringLiteral("glassTransparency"), qBound(50, si.value(QStringLiteral("glassTransparency")).toInt(80), 95)},
         {QStringLiteral("voice"), si.value(QStringLiteral("voice")).toBool(false)},
@@ -563,7 +564,7 @@ QVariantMap Agenda::settings() const
         {QStringLiteral("radioAtStart"), false}, {QStringLiteral("nowLeft"), true}, {QStringLiteral("fullText"), true},
         {QStringLiteral("calm"), false}, {QStringLiteral("radioButton"), true}, {QStringLiteral("gameScore"), false},
         {QStringLiteral("relaxOff"), QVariantList()},
-        {QStringLiteral("foodTap"), true}};
+        {QStringLiteral("foodTap"), true}, {QStringLiteral("menuBoard"), true}};
     for (const auto &d : extraDefaults) {
         if (!m.contains(d.first)) m.insert(d.first, d.second);
     }
@@ -754,6 +755,19 @@ void Agenda::setTestSetting(const QString &key, const QVariant &value)
     Q_EMIT changed();
 }
 
+void Agenda::setSetting(const QString &key, const QJsonValue &value)
+{
+    QJsonObject settings = m_data.value(QStringLiteral("settings")).toObject();
+    if (settings.value(key) == value) {
+        return;
+    }
+    settings.insert(key, value);
+    m_data.insert(QStringLiteral("settings"), settings);
+    save();
+    m_stamp.clear();
+    recompute();
+}
+
 QString Agenda::testPhoto()
 {
     const QString name = QStringLiteral("test-achtergrond.jpg");
@@ -788,8 +802,12 @@ void Agenda::recompute()
     const QJsonObject dish = m_data.value(QStringLiteral("menu")).toArray().at(weekday - 1).toObject();
     m_menu = dish.toVariantMap();
     const QString dishImage = dish.value(QStringLiteral("image")).toString();
-    m_menu.insert(QStringLiteral("imageUrl"), !dishImage.isEmpty() && QFileInfo::exists(m_pictoDir + QLatin1Char('/') + dishImage)
-                                                 ? QUrl::fromLocalFile(m_pictoDir + QLatin1Char('/') + dishImage).toString() : QString());
+    // Eigen foto: met ?v=<tijd>, zodat een vervangen foto (zelfde naam) ook op het scherm ververst (beeldcache)
+    const QFileInfo dishFile(m_pictoDir + QLatin1Char('/') + dishImage);
+    m_menu.insert(QStringLiteral("imageUrl"), !dishImage.isEmpty() && dishFile.exists()
+                                                 ? QUrl::fromLocalFile(dishFile.filePath()).toString() + QStringLiteral("?v=")
+                                                       + QString::number(dishFile.lastModified().toMSecsSinceEpoch())
+                                                 : QString());
     // Foto bij "Diner van de dag": de eigen foto, anders een standaardfoto die bij het gerecht past
     const QString dishName = dish.value(QStringLiteral("dish")).toString();
     m_menu.insert(QStringLiteral("photoUrl"), !m_menu.value(QStringLiteral("imageUrl")).toString().isEmpty() ? m_menu.value(QStringLiteral("imageUrl")).toString()

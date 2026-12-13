@@ -305,6 +305,11 @@ QImage MenuBoard::renderGlass(const QString &dayLabel, const QString &dateText, 
 
 void MenuBoard::update(bool force)
 {
+    // Uitgezet in beheer (of de presentatie is verwijderd): niet steeds opnieuw maken
+    if (!m_agenda->settings().value(QStringLiteral("menuBoard"), true).toBool()) {
+        m_key.clear();
+        return;
+    }
     const QDate today = QDate::currentDate();
     const QJsonArray menu = m_agenda->weekMenu();
     const QString time = m_agenda->settings().value(QStringLiteral("dinnerTime")).toString();

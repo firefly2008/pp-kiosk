@@ -178,7 +178,17 @@ bool Presentations::remove(const QString &name)
     if (clean.isEmpty() || clean != name) {
         return false;
     }
-    const bool ok = QDir(m_root + QLatin1Char('/') + clean).removeRecursively();
+    const QString dir = m_root + QLatin1Char('/') + clean;
+    if (!QFileInfo::exists(dir)) {
+        return false;
+    }
+    // Windows: een map die bewaakt wordt (QFileSystemWatcher) kan niet weg; eerst loslaten
+    m_debounce.stop();
+    if (!m_watcher.directories().isEmpty()) {
+        m_watcher.removePaths(m_watcher.directories());
+    }
+    m_status.remove(clean);
+    const bool ok = QDir(dir).removeRecursively() || !QFileInfo::exists(dir);
     qInfo() << "Presentations: removed" << clean << ok;
     refresh();
     return ok;
