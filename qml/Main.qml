@@ -28,6 +28,8 @@ Rectangle {
     Binding { target: news; property: "offline"; value: root.cfg.offline === true }
     Binding { target: weather; property: "offline"; value: root.cfg.offline === true }
     Binding { target: watchdog; property: "enabled"; value: root.cfg.watchdog !== false }
+    // Starten met Windows: standaard uit, aan te zetten in Beheer › Systeem (ruimt ook een oude snelkoppeling op)
+    Binding { target: systemTools; property: "autostart"; value: root.cfg.autostart === true; when: root.cfg.autostart !== undefined }
     Binding { target: radio; property: "region"; value: root.cfg.radioRegion || "" }
     readonly property var season: {
         const md = (now.getMonth() + 1) * 100 + now.getDate()
@@ -1478,6 +1480,13 @@ Rectangle {
             } else if (selfTest === "v020food") {
                 // Tegel "Vandaag eten": zelfde foto als het menubord; ververst als het weekmenu verandert
                 console.info("V020 food: photo " + (agenda.todayMenu.photoUrl.indexOf("qrc:/food/") === 0) + " tile " + (foodTile.it.imageUrl === agenda.todayMenu.photoUrl))
+            } else if (selfTest === "v022") {
+                // Automatisch starten: standaard uit, schakelaar zet het aan en weer uit
+                const def = systemTools.autostart
+                agenda.setTestSetting("autostart", true)
+                const on = systemTools.autostart
+                agenda.setTestSetting("autostart", false)
+                console.info("V022 autostart: default " + def + " on " + on + " off " + systemTools.autostart)
             } else if (selfTest === "v020delete") {
                 admin.deleteTest()
             } else if (selfTest === "stream") {

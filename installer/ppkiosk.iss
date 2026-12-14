@@ -33,7 +33,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Snelkoppeling op het bureaublad"; Flags: unchecked
-Name: "autostart"; Description: "PP Kiosk automatisch starten bij aanmelden (kiosk-pc)"; Flags: unchecked
 
 [Files]
 Source: "..\dist\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -44,7 +43,10 @@ Source: "register-update-task.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
-Name: "{userstartup}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: autostart
+
+[InstallDelete]
+; Automatisch starten regelt PP Kiosk zelf (Beheer › Systeem, standaard uit): oude snelkoppeling in Opstarten weg
+Type: files; Name: "{userstartup}\{#AppName}.lnk"
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\register-update-task.ps1"" -AppDir ""{app}"""; StatusMsg: "Automatisch bijwerken instellen..."; Flags: runhidden waituntilterminated

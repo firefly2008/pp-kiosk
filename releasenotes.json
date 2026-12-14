@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.22.0",
+    "date": "2026-12-14",
+    "notes": [
+      "PP Kiosk start niet meer vanzelf als Windows opstart. Aanzetten kan met de schakelaar in Beheer › Systeem › Opstarten (geldt per pc).",
+      "Let op: stond automatisch starten aan, dan staat het na deze update uit. Op een vaste kiosk-pc de schakelaar weer aanzetten.",
+      "De installer vraagt niet meer naar automatisch starten."
+    ]
+  },
+  {
     "version": "0.21.0",
     "date": "2026-12-13",
     "notes": [
